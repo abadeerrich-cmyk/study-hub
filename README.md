@@ -39,10 +39,11 @@ Everything lives in `assets/data.js`.
 
 ## Publishing on GitHub Pages
 
-1. Create a new repository called study-hub and make it Public.
-2. Upload every file at the root: the six subject pages plus index.html, the assets folder, .nojekyll and README.md.
-3. In the repo: Settings, then Pages, Source: Deploy from a branch, Branch: main, Folder: / (root), Save.
-4. After a minute the site is live at https://codemaco2005.github.io/study-hub/
+The repository is https://github.com/abadeerrich-cmyk/study-hub
+
+1. Push every file to the root of the repo: the six subject pages plus index.html, the assets folder, .nojekyll and README.md.
+2. In the repo: Settings, then Pages, Source: Deploy from a branch, Branch: main, Folder: / (root), Save.
+3. After a minute the site is live at https://abadeerrich-cmyk.github.io/study-hub/
 
 ## Note
 

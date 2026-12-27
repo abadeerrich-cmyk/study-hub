@@ -130,6 +130,14 @@
     return "Final has passed";
   }
 
+  function countdownState(iso) {
+    var n = daysUntil(iso);
+    if (n < 0) return "passed";
+    if (n === 0) return "today";
+    if (n <= 3) return "soon";
+    return "upcoming";
+  }
+
   function hasExam(s) {
     return !!(s.exam && String(s.exam.date || "").trim());
   }
@@ -214,7 +222,7 @@
       '<div class="ring-wrap">' +
       '<svg class="ring" viewBox="0 0 120 120" width="' + size + '" height="' + size + '" aria-hidden="true">' +
       '<circle class="track" cx="60" cy="60" r="' + r + '"></circle>' +
-      '<circle class="fill" cx="60" cy="60" r="' + r + '" data-ring-fill style="stroke-dasharray:' + c.toFixed(1) + ";stroke-dashoffset:" + offset.toFixed(1) + '"></circle>' +
+      '<circle class="fill" cx="60" cy="60" r="' + r + '" data-ring-fill style="--ring-c:' + c.toFixed(1) + ';stroke-dasharray:' + c.toFixed(1) + ';stroke-dashoffset:' + offset.toFixed(1) + '"></circle>' +
       "</svg>" +
       '<div class="ring-center"><span class="ring-pct" data-ring-pct>' + pct + '%</span><span class="ring-label">' + esc(label) + "</span></div>" +
       "</div>"
@@ -262,17 +270,23 @@
 
   /* ---------- home ---------- */
 
-  function tile(s, isNext) {
+  function tile(s, isNext, index) {
     var st = stats(s);
     var pf = prefinal(s);
+    var pillClass = "pill";
+    if (hasExam(s)) {
+      var cstate = countdownState(s.exam.date);
+      if (cstate === "soon" || cstate === "today" || cstate === "passed") pillClass += " pill--" + cstate;
+      else if (isNext) pillClass += " pill--live";
+    }
     var pill = hasExam(s)
-      ? '<span class="pill pill--live">' + esc(countdownText(s.exam.date)) + "</span>"
+      ? '<span class="' + pillClass + '">' + esc(countdownText(s.exam.date)) + "</span>"
       : '<span class="pill">No date yet</span>';
     var when = hasExam(s)
       ? '<span class="tile-when">' + esc(shortDate(s.exam.date)) + (s.exam.time ? " · " + esc(fmtTime(s.exam.time)) : "") + "</span>"
       : '<span class="tile-when is-empty">Date not set yet</span>';
     return (
-      '<a class="tile rise' + (isNext ? " is-next" : "") + '" href="' + href(s) + '" style="--accent:' + esc(s.accent) + ";--accent-2:" + esc(s.accent2 || s.accent) + '">' +
+      '<a class="tile rise' + (isNext ? " is-next" : "") + '" href="' + href(s) + '" style="--i:' + (index || 0) + '">' +
       '<div class="tile-top"><span class="tile-code">' + esc(s.code || "") + "</span>" + pill + "</div>" +
       "<h3>" + esc(s.en) + "</h3>" +
       '<span class="tile-en">' + esc(s.instructor || "") + "</span>" +
@@ -296,7 +310,7 @@
       ? '<span class="next-count">' + n + '</span><span class="next-unit">' + (n === 1 ? "day left" : "days left") + "</span>"
       : '<span class="next-unit">' + esc(countdownText(s.exam.date)) + "</span>";
     return (
-      '<a class="next card rise" href="' + href(s) + '" style="--accent:' + esc(s.accent) + ";--accent-2:" + esc(s.accent2 || s.accent) + '">' +
+      '<a class="next card rise" href="' + href(s) + '">' +
       '<div class="next-main">' +
       '<span class="next-eyebrow">Next exam' + (s.code ? " · " + esc(s.code) : "") + "</span>" +
       "<h2>" + esc(s.en) + "</h2>" +
@@ -336,7 +350,7 @@
       '<section>' +
       '<div class="sec-head"><h2>Subjects</h2><span>by exam date</span></div>' +
       '<div class="tiles">' +
-      list.map(function (x) { return tile(x, nx && nx.subject.id === x.id); }).join("") +
+      list.map(function (x, i) { return tile(x, nx && nx.subject.id === x.id, i); }).join("") +
       "</div>" +
       "</section>" +
       footer();
@@ -385,6 +399,8 @@
     var note = "";
     if (missing.length === 1) note = missing[0] + " still to add.";
     else if (missing.length > 1) note = missing.slice(0, -1).join(", ") + " and " + missing[missing.length - 1] + " still to add.";
+    var cwPart = (s.grades && s.grades.coursework && s.grades.coursework.partial) || "";
+    if (cwPart) note = note ? note + " " + cwPart : cwPart;
     if (note) note = note.charAt(0).toUpperCase() + note.slice(1);
     var fin = (s.grades && s.grades.final) || {};
     var fv = parseFloat(fin.value);
@@ -422,13 +438,14 @@
 
 
   function renderSubject(s) {
-    document.documentElement.style.setProperty("--accent", s.accent);
-    document.documentElement.style.setProperty("--accent-2", s.accent2 || s.accent);
     var st = stats(s);
     var exam = s.exam || {};
     var when = hasExam(s)
-      ? '<span class="pill pill--live pill--big">' + esc(countdownText(exam.date)) + "</span>" +
-        '<span class="when">' + esc(formatDate(exam.date)) + (timeRange(s) ? " · " + esc(timeRange(s)) : "") + (exam.place ? " · " + esc(exam.place) : "") + "</span>"
+      ? '<span class="pill pill--live pill--big pill--' + countdownState(exam.date) + '">' + esc(countdownText(exam.date)) + "</span>" +
+        '<span class="when"><span class="nw">' + esc(formatDate(exam.date)) + "</span>" +
+        (timeRange(s) ? ' <span class="sep">·</span> <span class="nw">' + esc(timeRange(s)) + "</span>" : "") +
+        (exam.place ? ' <span class="sep">·</span> <span class="nw">' + esc(exam.place) + "</span>" : "") +
+        "</span>"
       : '<span class="when is-empty">Final date not set yet</span>';
 
     var topicsHtml = (s.topics || []).length
@@ -442,7 +459,8 @@
       : "";
 
     var chips = orderedSubjects().map(function (x) {
-      return '<a class="chip' + (x.id === s.id ? " is-current" : "") + '" href="' + href(x) + '">' + esc(x.short || x.en) + "</a>";
+      return '<a class="chip' + (x.id === s.id ? " is-current" : "") + '" href="' + href(x) + '"' +
+        (x.id === s.id ? ' aria-current="page"' : "") + ">" + esc(x.short || x.en) + "</a>";
     }).join("");
 
     app.innerHTML =
@@ -460,13 +478,16 @@
       '<div class="s-hero-side">' + ring(st.pct, "of the syllabus", 146) + "</div>" +
       "</section>" +
       '<div class="cols">' +
+      '<div class="col-main">' +
       '<div class="card">' +
       '<div class="card-title"><h2>What to study</h2><span class="mini" data-count>' +
       (st.total ? st.done + " of " + st.total + " done" : "Not set yet") +
       "</span></div>" +
       topicsHtml +
       "</div>" +
-      '<div class="side">' + notesHtml + gradesCard(s) + "</div>" +
+      notesHtml +
+      "</div>" +
+      '<div class="side">' + gradesCard(s) + "</div>" +
       "</div>" +
       '<div class="pager"><div class="sec-head"><h2>Other subjects</h2></div><div class="chips">' + chips + "</div></div>" +
       footer();

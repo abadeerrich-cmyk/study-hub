@@ -177,7 +177,19 @@ window.STUDY = {
       notes: [],
       prefinalMax: 50,
       grades: {
-        coursework: { value: "", max: "30" },
+        coursework: {
+          value: "17", max: "30",
+          partial: "Assignments (10 marks) are not released yet.",
+          breakdown: {
+            label: "Coursework so far",
+            total: "17 / 30",
+            scaled: "",
+            items: [
+              "Class test 101 8/10",
+              "Class test 102 9/10"
+            ]
+          }
+        },
         midterm: { value: "6", max: "20" },
         final: { value: "", max: "50" }
       }

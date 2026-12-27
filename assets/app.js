@@ -1,0 +1,534 @@
+(function () {
+  "use strict";
+
+  var DATA = window.STUDY || {};
+  var SUBJECTS = Array.isArray(DATA.subjects) ? DATA.subjects : [];
+  var STORE_KEY = "studyhub.progress.v1";
+  var COMPONENTS = [
+    ["coursework", "Coursework"],
+    ["midterm", "Midterm"]
+  ];
+  var PAGE = document.body.getAttribute("data-page") || "home";
+  var app = document.getElementById("app");
+  var progress = readProgress();
+
+  /* ---------- storage ---------- */
+
+  function readProgress() {
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      var parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function saveProgress() {
+    try {
+      window.localStorage.setItem(STORE_KEY, JSON.stringify(progress));
+    } catch (err) {
+      /* storage blocked in the browser */
+    }
+  }
+
+  function doneList(id) {
+    if (!Array.isArray(progress[id])) progress[id] = [];
+    return progress[id];
+  }
+
+  /* ---------- helpers ---------- */
+
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function todayISO() {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Cairo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date());
+  }
+
+  function daysUntil(iso) {
+    var a = todayISO().split("-").map(Number);
+    var b = String(iso).split("-").map(Number);
+    return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+  }
+
+  function formatDate(iso) {
+    var p = String(iso).split("-").map(Number);
+    var date = new Date(Date.UTC(p[0], p[1] - 1, p[2], 12));
+    return new Intl.DateTimeFormat("en-GB", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC"
+    }).format(date);
+  }
+
+  function fmtTime(hhmm) {
+    var parts = String(hhmm || "").split(":");
+    var h = Number(parts[0]);
+    if (!hhmm || isNaN(h)) return "";
+    var m = parts[1] || "00";
+    var suffix = h >= 12 ? "PM" : "AM";
+    var h12 = h % 12 === 0 ? 12 : h % 12;
+    return h12 + ":" + m + " " + suffix;
+  }
+
+  function timeRange(s) {
+    var start = fmtTime(s.exam && s.exam.time);
+    var end = fmtTime(s.exam && s.exam.end);
+    if (start && end) return start + " \u2013 " + end;
+    return start || "";
+  }
+
+  function shortDate(iso) {
+    var p = String(iso).split("-").map(Number);
+    var date = new Date(Date.UTC(p[0], p[1] - 1, p[2], 12));
+    return new Intl.DateTimeFormat("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC"
+    }).format(date);
+  }
+
+  function orderedSubjects() {
+    return SUBJECTS.slice().sort(function (a, b) {
+      var ax = hasExam(a);
+      var bx = hasExam(b);
+      if (ax && bx) return String(a.exam.date).localeCompare(String(b.exam.date));
+      if (ax) return -1;
+      if (bx) return 1;
+      return 0;
+    });
+  }
+
+  function nextExamSubject() {
+    var best = null;
+    SUBJECTS.forEach(function (s) {
+      if (!hasExam(s)) return;
+      var n = daysUntil(s.exam.date);
+      if (n < 0) return;
+      if (!best || n < best.days) best = { subject: s, days: n };
+    });
+    return best;
+  }
+
+  function countdownText(iso) {
+    var n = daysUntil(iso);
+    if (n > 1) return n + " days left";
+    if (n === 1) return "1 day left";
+    if (n === 0) return "Final is today";
+    return "Final has passed";
+  }
+
+  function hasExam(s) {
+    return !!(s.exam && String(s.exam.date || "").trim());
+  }
+
+  function studyTopics(s) {
+    return (s.topics || []).filter(function (t) {
+      return t.tag !== "reading";
+    });
+  }
+
+  function stats(s) {
+    var list = studyTopics(s);
+    var done = doneList(s.id);
+    var count = list.filter(function (t) {
+      return done.indexOf(t.t) !== -1;
+    }).length;
+    return {
+      done: count,
+      total: list.length,
+      pct: list.length ? Math.round((count / list.length) * 100) : 0
+    };
+  }
+
+  function mark(s, key) {
+    var g = (s.grades && s.grades[key]) || {};
+    var v = parseFloat(g.value);
+    return isNaN(v) ? null : v;
+  }
+
+  function fmt(n) {
+    var r = Math.round(n * 10) / 10;
+    return String(r);
+  }
+
+  function prefinal(s) {
+    var sum = 0;
+    var filled = 0;
+    COMPONENTS.forEach(function (c) {
+      var v = mark(s, c[0]);
+      if (v !== null) {
+        sum += v;
+        filled += 1;
+      }
+    });
+    return {
+      sum: Math.round(sum * 10) / 10,
+      filled: filled,
+      complete: filled === COMPONENTS.length,
+      max: Number(s.prefinalMax) || 50
+    };
+  }
+
+  function overall() {
+    var done = 0;
+    var total = 0;
+    SUBJECTS.forEach(function (s) {
+      var st = stats(s);
+      done += st.done;
+      total += st.total;
+    });
+    return { done: done, total: total, pct: total ? Math.round((done / total) * 100) : 0 };
+  }
+
+  function subjectById(id) {
+    for (var i = 0; i < SUBJECTS.length; i++) {
+      if (SUBJECTS[i].id === id) return SUBJECTS[i];
+    }
+    return null;
+  }
+
+  function href(s) {
+    return s.id + ".html";
+  }
+
+  /* ---------- pieces ---------- */
+
+  function ring(pct, label, size) {
+    var r = 52;
+    var c = 2 * Math.PI * r;
+    var offset = c * (1 - pct / 100);
+    return (
+      '<div class="ring-wrap">' +
+      '<svg class="ring" viewBox="0 0 120 120" width="' + size + '" height="' + size + '" aria-hidden="true">' +
+      '<circle class="track" cx="60" cy="60" r="' + r + '"></circle>' +
+      '<circle class="fill" cx="60" cy="60" r="' + r + '" data-ring-fill style="stroke-dasharray:' + c.toFixed(1) + ";stroke-dashoffset:" + offset.toFixed(1) + '"></circle>' +
+      "</svg>" +
+      '<div class="ring-center"><span class="ring-pct" data-ring-pct>' + pct + '%</span><span class="ring-label">' + esc(label) + "</span></div>" +
+      "</div>"
+    );
+  }
+
+  function brandBlock(title, sub) {
+    return (
+      '<div class="bar-side">' +
+      '<span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+      "<span><span class=\"bar-title\">" + esc(title) + '</span><span class="bar-sub">' + esc(sub) + "</span></span>" +
+      "</div>"
+    );
+  }
+
+  function footer() {
+    return (
+      '<footer class="foot">' +
+      "<span>Your ticks are saved in this browser only.</span>" +
+      '<button type="button" class="reset" id="reset">Reset progress</button>' +
+      "</footer>"
+    );
+  }
+
+  function notice() {
+    var missingDates = SUBJECTS.filter(function (s) { return !hasExam(s); }).length;
+    var missingGrades = SUBJECTS.filter(function (s) {
+      return !prefinal(s).complete;
+    }).length;
+    if (!missingDates && !missingGrades) return "";
+    var parts = [];
+    if (missingDates) {
+      parts.push(missingDates === SUBJECTS.length ? "No final exam date is set yet." : "Final exam dates for " + missingDates + " subjects.");
+    }
+    if (missingGrades) {
+      parts.push(missingGrades === 1 ? "Coursework for one subject." : "Coursework for " + missingGrades + " subjects.");
+    }
+    return (
+      '<div class="notice">' +
+      '<span class="notice-icon" aria-hidden="true">!</span>' +
+      "<p><strong>Still to fill in.</strong> " + parts.join(" ") + " Anything you add shows up here on its own; the topic lists below are what is recorded so far.</p>" +
+      "</div>"
+    );
+  }
+
+  /* ---------- home ---------- */
+
+  function tile(s, isNext) {
+    var st = stats(s);
+    var pf = prefinal(s);
+    var pill = hasExam(s)
+      ? '<span class="pill pill--live">' + esc(countdownText(s.exam.date)) + "</span>"
+      : '<span class="pill">No date yet</span>';
+    var when = hasExam(s)
+      ? '<span class="tile-when">' + esc(shortDate(s.exam.date)) + (s.exam.time ? " · " + esc(fmtTime(s.exam.time)) : "") + "</span>"
+      : '<span class="tile-when is-empty">Date not set yet</span>';
+    return (
+      '<a class="tile rise' + (isNext ? " is-next" : "") + '" href="' + href(s) + '" style="--accent:' + esc(s.accent) + ";--accent-2:" + esc(s.accent2 || s.accent) + '">' +
+      '<div class="tile-top"><span class="tile-code">' + esc(s.code || "") + "</span>" + pill + "</div>" +
+      "<h3>" + esc(s.en) + "</h3>" +
+      '<span class="tile-en">' + esc(s.instructor || "") + "</span>" +
+      when +
+      '<div class="tile-scores">' +
+      '<div class="tile-score"><span class="tile-score-label">Before final</span>' +
+      '<span class="tile-score-value' + (pf.complete ? "" : " is-partial") + '">' + fmt(pf.sum) + "<i>/ " + esc(String(pf.max)) + "</i></span></div>" +
+      '<div class="tile-score"><span class="tile-score-label">Topics done</span>' +
+      '<span class="tile-score-value" data-tile-pct="' + esc(s.id) + '">' + st.pct + "<i>%</i></span></div>" +
+      "</div>" +
+      '<div class="bar-line"><span data-tile-bar="' + esc(s.id) + '" style="width:' + st.pct + '%"></span></div>' +
+      "</a>"
+    );
+  }
+
+  function nextCard(nx) {
+    if (!nx) return "";
+    var s = nx.subject;
+    var n = nx.days;
+    var side = n > 0
+      ? '<span class="next-count">' + n + '</span><span class="next-unit">' + (n === 1 ? "day left" : "days left") + "</span>"
+      : '<span class="next-unit">' + esc(countdownText(s.exam.date)) + "</span>";
+    return (
+      '<a class="next card rise" href="' + href(s) + '" style="--accent:' + esc(s.accent) + ";--accent-2:" + esc(s.accent2 || s.accent) + '">' +
+      '<div class="next-main">' +
+      '<span class="next-eyebrow">Next exam' + (s.code ? " · " + esc(s.code) : "") + "</span>" +
+      "<h2>" + esc(s.en) + "</h2>" +
+      '<p class="next-when">' + esc(formatDate(s.exam.date)) + (timeRange(s) ? " · " + esc(timeRange(s)) : "") + "</p>" +
+      "</div>" +
+      '<div class="next-side">' + side + "</div>" +
+      "</a>"
+    );
+  }
+
+
+  function renderHome() {
+    var o = overall();
+    var withDate = SUBJECTS.filter(hasExam).length;
+    var nx = nextExamSubject();
+    var list = orderedSubjects();
+    app.innerHTML =
+      '<div class="bar">' +
+      brandBlock("Finals plan", DATA.term || "") +
+      '<span class="bar-sub">' + esc(formatDate(todayISO())) + "</span>" +
+      "</div>" +
+      '<section class="hero rise">' +
+      '<span class="eyebrow"><i></i>' + esc(DATA.student || "") + "</span>" +
+      '<h1 class="display">Finals <span class="grad">plan</span></h1>' +
+      '<p class="lede">Every subject has its own page: the final exam date, what to study, and your grades. Open a subject and tick off what you have finished.</p>' +
+      "</section>" +
+      nextCard(nx) +
+      '<section class="summary card">' +
+      ring(o.pct, "of the syllabus", 158) +
+      '<div class="stats">' +
+      '<div class="stat"><span class="stat-value">' + SUBJECTS.length + '</span><span class="stat-label">subjects</span></div>' +
+      '<div class="stat"><span class="stat-value">' + withDate + " of " + SUBJECTS.length + '</span><span class="stat-label">final dates set</span></div>' +
+      '<div class="stat"><span class="stat-value">' + o.done + " of " + o.total + '</span><span class="stat-label">topics done</span></div>' +
+      "</div>" +
+      "</section>" +
+      notice() +
+      '<section>' +
+      '<div class="sec-head"><h2>Subjects</h2><span>by exam date</span></div>' +
+      '<div class="tiles">' +
+      list.map(function (x) { return tile(x, nx && nx.subject.id === x.id); }).join("") +
+      "</div>" +
+      "</section>" +
+      footer();
+  }
+
+
+  /* ---------- subject page ---------- */
+
+  function topicRow(s, topic, index) {
+    var tag = topic.tag || "";
+    if (tag === "reading") {
+      return (
+        '<li class="topic topic--static">' +
+        '<span class="dash" aria-hidden="true"></span>' +
+        '<span class="topic-text">' + esc(topic.t) + "</span>" +
+        '<em class="tag tag--read">Reading only</em>' +
+        "</li>"
+      );
+    }
+    var checked = doneList(s.id).indexOf(topic.t) !== -1;
+    var id = "t-" + s.id + "-" + index;
+    return (
+      '<li class="topic">' +
+      '<input class="topic-input" type="checkbox" id="' + id + '" data-subject="' + esc(s.id) + '" data-topic="' + esc(topic.t) + '"' + (checked ? " checked" : "") + ">" +
+      '<label class="topic-label" for="' + id + '">' +
+      '<span class="tick" aria-hidden="true"></span>' +
+      '<span class="topic-text' + (checked ? " is-done" : "") + '">' + esc(topic.t) + "</span>" +
+      (tag === "focus" ? '<em class="tag tag--focus">Focus</em>' : "") +
+      "</label>" +
+      "</li>"
+    );
+  }
+
+  function gradesCard(s) {
+    var pf = prefinal(s);
+    var rows = COMPONENTS.map(function (c) {
+      var v = mark(s, c[0]);
+      var g = (s.grades && s.grades[c[0]]) || {};
+      var max = g.max === 0 || g.max ? String(g.max) : "";
+      var shown = v === null ? "\u2014" : fmt(v) + (max ? " / " + max : "");
+      return '<li><span>' + esc(c[1]) + "</span>" +
+        '<b class="' + (v === null ? "is-empty" : "") + '">' + esc(shown) + "</b></li>";
+    }).join("");
+    var missing = COMPONENTS.filter(function (c) { return mark(s, c[0]) === null; })
+      .map(function (c) { return c[1].toLowerCase(); });
+    var note = "";
+    if (missing.length === 1) note = missing[0] + " still to add.";
+    else if (missing.length > 1) note = missing.slice(0, -1).join(", ") + " and " + missing[missing.length - 1] + " still to add.";
+    if (note) note = note.charAt(0).toUpperCase() + note.slice(1);
+    var fin = (s.grades && s.grades.final) || {};
+    var fv = parseFloat(fin.value);
+    var fMax = fin.max === 0 || fin.max ? String(fin.max) : "50";
+    var barPct = Math.max(0, Math.min(100, Math.round((pf.sum / pf.max) * 100)));
+    var bd = (s.grades && s.grades.coursework && s.grades.coursework.breakdown) || null;
+    var bdHtml = "";
+    if (bd) {
+      bdHtml =
+        '<div class="breakdown">' +
+        '<div class="breakdown-head"><span>' + esc(bd.label || "Coursework sheet") + "</span>" +
+        "<b>" + esc(bd.total || "") + (bd.scaled ? " \u2192 " + esc(bd.scaled) : "") + "</b></div>" +
+        '<ul class="breakdown-items">' +
+        (bd.items || []).map(function (it) { return "<li>" + esc(it) + "</li>"; }).join("") +
+        "</ul></div>";
+    }
+    return (
+      '<div class="card grades-card">' +
+      '<div class="card-title"><h2>Grades</h2><span class="mini">before the final, out of ' + esc(String(pf.max)) + "</span></div>" +
+      '<div class="prefinal">' +
+      '<div class="prefinal-head"><span>Before the final</span>' +
+      "<strong>" + fmt(pf.sum) + "<i>/ " + esc(String(pf.max)) + "</i></strong></div>" +
+      '<div class="prefinal-bar"><span style="width:' + barPct + '%"></span></div>' +
+      (note ? '<p class="prefinal-note">' + esc(note) + "</p>" : "") +
+      '<ul class="components">' + rows + "</ul>" +
+      "</div>" +
+      '<div class="final-row"><span>Final exam</span>' +
+      '<b class="' + (isNaN(fv) ? "is-empty" : "") + '">' + esc(isNaN(fv) ? "\u2014" : fmt(fv)) +
+      " <i>/ " + esc(fMax) + "</i></b></div>" +
+      bdHtml +
+      "</div>"
+    );
+  }
+
+
+
+  function renderSubject(s) {
+    document.documentElement.style.setProperty("--accent", s.accent);
+    document.documentElement.style.setProperty("--accent-2", s.accent2 || s.accent);
+    var st = stats(s);
+    var exam = s.exam || {};
+    var when = hasExam(s)
+      ? '<span class="pill pill--live pill--big">' + esc(countdownText(exam.date)) + "</span>" +
+        '<span class="when">' + esc(formatDate(exam.date)) + (timeRange(s) ? " · " + esc(timeRange(s)) : "") + (exam.place ? " · " + esc(exam.place) : "") + "</span>"
+      : '<span class="when is-empty">Final date not set yet</span>';
+
+    var topicsHtml = (s.topics || []).length
+      ? '<ul class="topics">' + s.topics.map(function (t, i) { return topicRow(s, t, i); }).join("") + "</ul>"
+      : '<p class="empty">No topic list for this subject yet.</p>';
+
+    var notesHtml = (s.notes || []).length
+      ? '<div class="card notes"><div class="card-title"><h2>Before the final</h2></div><ul>' +
+        s.notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") +
+        "</ul></div>"
+      : "";
+
+    var chips = orderedSubjects().map(function (x) {
+      return '<a class="chip' + (x.id === s.id ? " is-current" : "") + '" href="' + href(x) + '">' + esc(x.short || x.en) + "</a>";
+    }).join("");
+
+    app.innerHTML =
+      '<div class="bar">' +
+      brandBlock("Finals plan", DATA.term || "") +
+      '<a class="back" href="index.html"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>All subjects</a>' +
+      "</div>" +
+      '<section class="s-hero card rise">' +
+      '<div class="s-hero-main">' +
+      (s.code ? '<span class="s-code">' + esc(s.code) + "</span>" : "") +
+      "<h1>" + esc(s.en) + "</h1>" +
+      (s.instructor ? '<p class="teacher">' + esc(s.instructor) + "</p>" : "") +
+      '<div class="exam-line">' + when + "</div>" +
+      "</div>" +
+      '<div class="s-hero-side">' + ring(st.pct, "of the syllabus", 146) + "</div>" +
+      "</section>" +
+      '<div class="cols">' +
+      '<div class="card">' +
+      '<div class="card-title"><h2>What to study</h2><span class="mini" data-count>' +
+      (st.total ? st.done + " of " + st.total + " done" : "Not set yet") +
+      "</span></div>" +
+      topicsHtml +
+      "</div>" +
+      '<div class="side">' + notesHtml + gradesCard(s) + "</div>" +
+      "</div>" +
+      '<div class="pager"><div class="sec-head"><h2>Other subjects</h2></div><div class="chips">' + chips + "</div></div>" +
+      footer();
+  }
+
+  /* ---------- updates ---------- */
+
+  function refreshSubject(s) {
+    var st = stats(s);
+    var card = app.querySelector(".card .mini[data-count]");
+    if (card) card.textContent = st.total ? st.done + " of " + st.total + " done" : "Not set yet";
+    var pct = app.querySelector("[data-ring-pct]");
+    if (pct) pct.textContent = st.pct + "%";
+    var fill = app.querySelector("[data-ring-fill]");
+    if (fill) {
+      var r = 52;
+      var c = 2 * Math.PI * r;
+      fill.style.strokeDashoffset = (c * (1 - st.pct / 100)).toFixed(1);
+    }
+  }
+
+  app.addEventListener("change", function (event) {
+    var input = event.target;
+    if (!input || input.type !== "checkbox" || !input.dataset.subject) return;
+    var list = doneList(input.dataset.subject);
+    var index = list.indexOf(input.dataset.topic);
+    if (input.checked && index === -1) list.push(input.dataset.topic);
+    if (!input.checked && index !== -1) list.splice(index, 1);
+    saveProgress();
+    var label = input.parentNode.querySelector(".topic-text");
+    if (label) label.classList.toggle("is-done", input.checked);
+    var subject = subjectById(input.dataset.subject);
+    if (subject) refreshSubject(subject);
+  });
+
+  app.addEventListener("click", function (event) {
+    var btn = event.target.closest ? event.target.closest("#reset") : null;
+    if (!btn) return;
+    if (btn.dataset.armed !== "1") {
+      btn.dataset.armed = "1";
+      btn.textContent = "Sure? Tap again";
+      return;
+    }
+    progress = {};
+    saveProgress();
+    render();
+  });
+
+  /* ---------- boot ---------- */
+
+  function render() {
+    if (PAGE === "home") {
+      renderHome();
+      return;
+    }
+    var subject = subjectById(PAGE);
+    if (subject) {
+      renderSubject(subject);
+      return;
+    }
+    app.innerHTML = '<div class="card"><p class="empty">Subject not found.</p><p><a class="chip" href="index.html">All subjects</a></p></div>';
+  }
+
+  render();
+})();

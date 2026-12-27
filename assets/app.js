@@ -360,7 +360,7 @@
     var list = studyTopics(s);
     var done = doneList(s.id);
     var count = list.filter(function (t) {
-      return done.indexOf(t.t) !== -1;
+      return done.indexOf(t.k || t.t) !== -1;
     }).length;
     return {
       done: count,
@@ -579,11 +579,12 @@
         "</li>"
       );
     }
-    var checked = doneList(s.id).indexOf(topic.t) !== -1;
+    var key = topic.k || topic.t;
+    var checked = doneList(s.id).indexOf(key) !== -1;
     var id = "t-" + s.id + "-" + index;
     return (
       '<li class="topic">' +
-      '<input class="topic-input" type="checkbox" id="' + id + '" data-subject="' + esc(s.id) + '" data-topic="' + esc(topic.t) + '"' + (checked ? " checked" : "") + ">" +
+      '<input class="topic-input" type="checkbox" id="' + id + '" data-subject="' + esc(s.id) + '" data-topic="' + esc(key) + '"' + (checked ? " checked" : "") + ">" +
       '<label class="topic-label" for="' + id + '">' +
       '<span class="tick" aria-hidden="true"></span>' +
       '<span class="topic-text' + (checked ? " is-done" : "") + '">' + esc(topic.t) + "</span>" +

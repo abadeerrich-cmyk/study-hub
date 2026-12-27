@@ -37,6 +37,191 @@
     return progress[id];
   }
 
+  /* ---------- sync between devices ----------
+     Ticks live in localStorage first and always work offline.
+     When a sync id exists they are also copied to a small JSON store,
+     debounced, and the id travels in the URL as ?p=<id>. */
+
+  var SYNC_API = "https://api.restful-api.dev/objects";
+  var SYNC_NAME = "study-hub-progress";
+  var SYNC_ID_KEY = "studyhub.syncid.v1";
+  var SYNC_TS_KEY = "studyhub.syncts.v1";
+  var syncId = null;
+  var syncTimer = null;
+  var syncState = "off";        // off | saving | saved | error
+  var touched = false;
+
+  function lsGet(key) {
+    try { return window.localStorage.getItem(key); } catch (err) { return null; }
+  }
+
+  function lsSet(key, value) {
+    try { window.localStorage.setItem(key, value); } catch (err) {}
+  }
+
+  function localTs() {
+    var n = Number(lsGet(SYNC_TS_KEY));
+    return isFinite(n) ? n : 0;
+  }
+
+  function markTs(ts) {
+    lsSet(SYNC_TS_KEY, String(ts || Date.now()));
+  }
+
+  function urlId() {
+    try { return new URLSearchParams(window.location.search).get("p"); } catch (err) { return null; }
+  }
+
+  function setUrlId(id) {
+    try {
+      var u = new URL(window.location.href);
+      if (u.searchParams.get("p") === id) return;
+      u.searchParams.set("p", id);
+      window.history.replaceState(null, "", u.toString());
+    } catch (err) {}
+  }
+
+  function carryParam() {
+    if (!syncId) return;
+    var links = document.querySelectorAll('a[href$=".html"]');
+    for (var i = 0; i < links.length; i++) {
+      var href = links[i].getAttribute("href");
+      if (href.indexOf("p=") !== -1) continue;
+      links[i].setAttribute("href", href + "?p=" + encodeURIComponent(syncId));
+    }
+  }
+
+  function hasTicks() {
+    return Object.keys(progress).some(function (k) {
+      return Array.isArray(progress[k]) && progress[k].length;
+    });
+  }
+
+  function request(url, options) {
+    if (typeof window.fetch !== "function") return Promise.reject(new Error("no fetch"));
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+    var opts = options || {};
+    if (ctrl) opts.signal = ctrl.signal;
+    return window.fetch(url, opts).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error("http " + res.status);
+      return res.json();
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  function syncPayload() {
+    return JSON.stringify({ name: SYNC_NAME, data: { v: 1, ts: Date.now(), done: progress } });
+  }
+
+  function adopt(remote) {
+    if (!remote || typeof remote !== "object" || !remote.done || typeof remote.done !== "object") return false;
+    var next = {};
+    Object.keys(remote.done).forEach(function (k) {
+      if (Array.isArray(remote.done[k])) next[k] = remote.done[k].slice();
+    });
+    progress = next;
+    saveProgress();
+    markTs(Number(remote.ts) || Date.now());
+    return true;
+  }
+
+  function pushNow() {
+    if (!syncId) return;
+    syncState = "saving";
+    updateSyncLine();
+    var body = syncPayload();
+    request(SYNC_API + "/" + encodeURIComponent(syncId), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: body
+    }).then(function () {
+      syncState = "saved";
+      updateSyncLine();
+    }, function () {
+      syncState = "error";
+      updateSyncLine();
+    });
+  }
+
+  function pushSoon() {
+    if (syncId) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(pushNow, 900);
+      return;
+    }
+    request(SYNC_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: syncPayload()
+    }).then(function (obj) {
+      if (!obj || !obj.id) throw new Error("no id");
+      syncId = String(obj.id);
+      lsSet(SYNC_ID_KEY, syncId);
+      setUrlId(syncId);
+      carryParam();
+      syncState = "saved";
+      updateSyncLine();
+    }, function () {
+      syncState = "error";
+      updateSyncLine();
+    });
+  }
+
+  function pullRemote() {
+    if (!syncId) return;
+    request(SYNC_API + "/" + encodeURIComponent(syncId)).then(function (obj) {
+      var remote = obj && obj.data;
+      if (touched || !remote) { syncState = "saved"; updateSyncLine(); return; }
+      var remoteTs = Number(remote.ts) || 0;
+      if (remoteTs > localTs()) {
+        if (adopt(remote)) render();
+      } else if (localTs() > remoteTs && hasTicks()) {
+        pushNow();
+      }
+      syncState = "saved";
+      updateSyncLine();
+    }, function () {
+      syncState = "error";
+      updateSyncLine();
+    });
+  }
+
+  function updateSyncLine() {
+    var line = document.getElementById("syncline");
+    if (line) {
+      if (syncId && syncState === "error") {
+        line.innerHTML = "Ticks are saved here; syncing is offline right now.";
+      } else if (syncId) {
+        line.innerHTML = 'Ticks are saved here and synced through <button type="button" class="linkish" id="copylink">this link</button>.';
+      } else {
+        line.innerHTML = "Your ticks are saved in this browser only.";
+      }
+    }
+    carryParam();
+  }
+
+  function startSync() {
+    var pid = urlId();
+    if (pid) {
+      syncId = pid;
+      lsSet(SYNC_ID_KEY, pid);
+      pullRemote();
+      return;
+    }
+    var saved = lsGet(SYNC_ID_KEY);
+    if (saved) {
+      syncId = saved;
+      setUrlId(saved);
+      pullRemote();
+      return;
+    }
+    if (hasTicks()) pushSoon();
+  }
+
   /* ---------- helpers ---------- */
 
   function esc(value) {
@@ -242,7 +427,7 @@
   function footer() {
     return (
       '<footer class="foot">' +
-      "<span>Your ticks are saved in this browser only.</span>" +
+      '<span id="syncline">Your ticks are saved in this browser only.</span>' +
       '<button type="button" class="reset" id="reset">Reset progress</button>' +
       "</footer>"
     );
@@ -517,7 +702,10 @@
     var index = list.indexOf(input.dataset.topic);
     if (input.checked && index === -1) list.push(input.dataset.topic);
     if (!input.checked && index !== -1) list.splice(index, 1);
+    touched = true;
     saveProgress();
+    markTs(Date.now());
+    pushSoon();
     var label = input.parentNode.querySelector(".topic-text");
     if (label) label.classList.toggle("is-done", input.checked);
     var subject = subjectById(input.dataset.subject);
@@ -534,7 +722,25 @@
     }
     progress = {};
     saveProgress();
+    markTs(Date.now());
+    if (syncId) pushNow();
     render();
+    updateSyncLine();
+  });
+
+  app.addEventListener("click", function (event) {
+    var copy = event.target.closest ? event.target.closest("#copylink") : null;
+    if (!copy) return;
+    var link = window.location.href;
+    function done() {
+      copy.textContent = "link copied";
+      setTimeout(function () { copy.textContent = "this link"; }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(done, done);
+    } else {
+      done();
+    }
   });
 
   /* ---------- boot ---------- */
@@ -553,4 +759,6 @@
   }
 
   render();
+  startSync();
+  updateSyncLine();
 })();

@@ -383,20 +383,6 @@ h1.display .grad {
 
 .summary .ring-pct { font-size: 1.3rem; }
 
-.summary .ring-wrap { margin-bottom: 15px; }
-
-.summary .ring-label,
-.s-hero-side .ring-label {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-size: 0.625rem;
-  letter-spacing: 0.02em;
-  color: var(--faint);
-}
-
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -435,7 +421,8 @@ h1.display .grad {
 .ring-wrap {
   position: relative;
   display: grid;
-  place-items: center;
+  justify-items: center;
+  gap: 5px;
   flex: 0 0 auto;
 }
 
@@ -456,10 +443,12 @@ h1.display .grad {
 
 .ring-center {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  aspect-ratio: 1;
   display: grid;
   place-content: center;
-  gap: 1px;
   text-align: center;
 }
 
@@ -474,7 +463,9 @@ h1.display .grad {
 
 .ring-label {
   font-size: 0.625rem;
+  line-height: 1.2;
   letter-spacing: 0.02em;
+  white-space: nowrap;
   color: var(--faint);
 }
 
@@ -723,10 +714,7 @@ h1.display .grad {
 
 .exam-line .when.is-empty { color: var(--faint); }
 
-.s-hero-side {
-  justify-self: end;
-  margin-bottom: 15px;
-}
+.s-hero-side { justify-self: end; }
 
 .s-hero-side .ring svg,
 .s-hero-side .ring { width: 116px; height: 116px; }
@@ -1253,8 +1241,15 @@ h1.display .grad {
 
 @media (max-width: 560px) {
   .summary { flex-direction: row; align-items: center; gap: var(--sp-4); }
-  .summary .ring-wrap { order: 1; }
-  .summary .stats { order: 2; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .summary .ring-wrap { order: 1; gap: 6px; }
+  .summary .ring-label { font-size: 0.5625rem; letter-spacing: 0.01em; }
+  .summary .stats {
+    order: 2;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: var(--sp-4);
+  }
   .summary .ring svg,
   .summary .ring { width: 80px; height: 80px; }
   .summary .ring-pct { font-size: 1.02rem; }

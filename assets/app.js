@@ -224,7 +224,8 @@
       '<circle class="track" cx="60" cy="60" r="' + r + '"></circle>' +
       '<circle class="fill" cx="60" cy="60" r="' + r + '" data-ring-fill style="--ring-c:' + c.toFixed(1) + ';stroke-dasharray:' + c.toFixed(1) + ';stroke-dashoffset:' + offset.toFixed(1) + '"></circle>' +
       "</svg>" +
-      '<div class="ring-center"><span class="ring-pct" data-ring-pct>' + pct + '%</span><span class="ring-label">' + esc(label) + "</span></div>" +
+      '<div class="ring-center"><span class="ring-pct" data-ring-pct>' + pct + "%</span></div>" +
+      '<span class="ring-label">' + esc(label) + "</span>" +
       "</div>"
     );
   }

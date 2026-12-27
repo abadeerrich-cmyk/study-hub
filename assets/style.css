@@ -931,6 +931,15 @@ h1.display .grad {
 
 .paper-items .paper-meta { font-size: var(--fs-xs); }
 
+.paper-foot {
+  margin: 0;
+  padding: 10px 0 2px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: #b6bccb;
+}
+
 .paper-row--scope { padding-bottom: 4px; border-top: 0; }
 .paper-rows + .paper-row--scope { border-top: 1px solid var(--line); }
 

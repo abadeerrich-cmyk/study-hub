@@ -697,6 +697,7 @@
       "</div>" +
       (rows ? '<div class="paper-rows">' + rows + "</div>" : "") +
       scopeHtml +
+      (p.note ? '<p class="paper-foot">' + esc(p.note) + "</p>" : "") +
       "</section>";
   }
 

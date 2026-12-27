@@ -79,7 +79,8 @@ window.STUDY = {
             { label: "Activity Diagram" },
             { label: "Sequence Diagram" }
           ] }
-        ]
+        ],
+        note: "Week 10 is reading only and not in the final."
       },
       prefinalMax: 50,
       grades: {

@@ -9,6 +9,7 @@
     ["midterm", "Midterm"]
   ];
   var PAGE = document.body.getAttribute("data-page") || "home";
+  var BACK = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var app = document.getElementById("app");
   var progress = readProgress();
 
@@ -539,10 +540,10 @@
     app.innerHTML =
       '<div class="bar">' +
       brandBlock("Finals plan", DATA.term || "") +
-      '<span class="bar-sub">' + esc(formatDate(todayISO())) + "</span>" +
+      '<div class="bar-actions"><a class="back" href="plan.html">Study plan</a></div>' +
       "</div>" +
       '<section class="hero rise">' +
-      '<span class="eyebrow"><i></i>' + esc(DATA.student || "") + "</span>" +
+      '<span class="eyebrow"><i></i>' + esc(DATA.student || "") + " · " + esc(formatDate(todayISO())) + "</span>" +
       '<h1 class="display">Finals <span class="grad">plan</span></h1>' +
       '<p class="lede">Every subject has its own page: the final exam date, what to study, and your grades. Open a subject and tick off what you have finished.</p>' +
       "</section>" +
@@ -730,7 +731,10 @@
     app.innerHTML =
       '<div class="bar">' +
       brandBlock("Finals plan", DATA.term || "") +
-      '<a class="back" href="index.html"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>All subjects</a>' +
+      '<div class="bar-actions">' +
+      '<a class="back" href="plan.html">Plan</a>' +
+      '<a class="back" href="index.html">' + BACK + "All subjects</a>" +
+      "</div>" +
       "</div>" +
       '<section class="s-hero card rise">' +
       '<div class="s-hero-main">' +
@@ -822,11 +826,142 @@
     }
   });
 
+
+  /* ---------- plan page ---------- */
+
+  function planSubject(code) {
+    var list = (window.PLAN && window.PLAN.subjects) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].code === code) return list[i];
+    return { code: code, short: code, name: code };
+  }
+
+  function renderPlan() {
+    var P = window.PLAN;
+    var bar = '<div class="bar">' + brandBlock("Finals plan", DATA.term || "") +
+      '<div class="bar-actions">' +
+      '<a class="back" href="index.html">' + BACK + "All subjects</a>" +
+      "</div></div>";
+
+    if (!P || !(P.days || []).length) {
+      app.innerHTML = bar + '<div class="card"><p class="empty">The study plan is not set yet.</p></div>';
+      return;
+    }
+
+    var days = P.days || [];
+    var iso = todayISO();
+    var todayDay = null;
+    var nextDay = null;
+    days.forEach(function (d) {
+      if (d.date === iso) todayDay = d;
+      if (!nextDay && d.date > iso) nextDay = d;
+    });
+
+    var strip;
+    if (todayDay) {
+      strip = '<a class="today-strip is-today" href="#day-' + esc(todayDay.date) + '">' +
+        '<span class="today-k">Today · ' + esc(todayDay.weekday_long) + " " + esc(todayDay.label) + "</span>" +
+        '<span class="today-v">' + esc(todayDay.total_hours) + " h" +
+        (todayDay.blocks && todayDay.blocks.length
+          ? " · " + todayDay.blocks.map(function (b) { return esc(planSubject(b.subject).short); }).join(", ")
+          : "") +
+        "</span></a>";
+    } else if (nextDay) {
+      strip = '<a class="today-strip" href="#day-' + esc(nextDay.date) + '">' +
+        '<span class="today-k">' + esc(nextDay.weekday_long) + " " + esc(nextDay.label) + "</span>" +
+        '<span class="today-v">Day 1 · ' + esc(nextDay.total_hours) + " h</span></a>";
+    } else {
+      strip = '<div class="today-strip"><span class="today-k">Plan finished</span></div>';
+    }
+
+    var groupsHtml = (P.grouping || []).map(function (g) {
+      return '<div class="group-row">' +
+        '<div class="group-top"><span class="group-title">' + esc(g.title) + "</span>" +
+        '<span class="group-window">' + esc(g.window) + "</span></div>" +
+        '<p class="group-reason">' + esc(g.reason) + "</p></div>";
+    }).join("");
+
+    var hoursHtml = (P.subjects || []).map(function (s) {
+      return '<div class="hrow">' +
+        '<div class="hrow-top"><span class="hrow-name">' + esc(s.short || s.name) +
+        ' <em>' + esc(s.code) + "</em></span>" +
+        '<span class="hrow-hours">' + esc(s.final_hours) + " h</span></div>" +
+        '<div class="hrow-sub">' + esc(s.exam_weekday) + " " + esc(s.exam_day) + " · " +
+        esc(s.exam_time) + " · " + esc(s.topics) + " topics</div>" +
+        '<p class="hrow-pace">' + esc(s.pace) + "</p></div>";
+    }).join("");
+
+    var daysHtml = days.map(function (d) {
+      var isToday = todayDay && d.date === todayDay.date;
+      var cls = "day day--" + d.kind + (isToday ? " is-today" : "");
+      var tag = "";
+      if (d.kind === "exam") {
+        tag = '<span class="tag tag--focus">Exam ' + esc(String(P.exam_time || "").replace("-", "\u2013")) + "</span>";
+      } else if (d.kind === "light") {
+        tag = '<span class="tag tag--read">Revision</span>';
+      }
+      var blocks = (d.blocks || []).map(function (b) {
+        var sub = planSubject(b.subject);
+        return '<li class="dblock">' +
+          '<div class="dblock-top"><span class="dblock-sub">' + esc(sub.code) + " · " +
+          esc(sub.short || sub.name) + "</span>" +
+          '<span class="dblock-h">' + esc(b.hours) + " h</span></div>" +
+          '<p class="dblock-what">' + esc(b.what) + "</p></li>";
+      }).join("");
+
+      return '<article class="' + cls + '" id="day-' + esc(d.date) + '">' +
+        '<div class="day-head">' +
+        '<div class="day-when"><b>' + esc(d.weekday_long) + "</b> <span>" + esc(d.label) + "</span>" +
+        (isToday ? ' <span class="tag tag--today">Today</span>' : "") + "</div>" +
+        '<div class="day-meta">' + tag + '<span class="day-hours">' + esc(d.total_hours) + " h</span></div>" +
+        "</div>" +
+        '<ul class="day-blocks">' + blocks + "</ul></article>";
+    }).join("");
+
+    var chips = orderedSubjects().map(function (x) {
+      return '<a class="chip" href="' + href(x) + '">' + esc(x.short || x.en) + "</a>";
+    }).join("");
+
+    app.innerHTML =
+      bar +
+      '<section class="hero rise">' +
+      '<span class="eyebrow"><i></i>Study plan</span>' +
+      '<h1 class="display">Study <span class="grad">plan</span></h1>' +
+      '<p class="lede">' + esc(P.day_count) + " days, " + esc(P.total_hours) + " hours, " +
+      esc((P.subjects || []).length) + " exams. Every exam runs 4:30\u20136:30 PM.</p>" +
+      "</section>" +
+      strip +
+      '<section class="card plan-stats">' +
+      '<div class="stats">' +
+      '<div class="stat"><span class="stat-value">' + esc(P.day_count) + '</span><span class="stat-label">days</span></div>' +
+      '<div class="stat"><span class="stat-value">' + esc(P.total_hours) + '</span><span class="stat-label">hours</span></div>' +
+      '<div class="stat"><span class="stat-value">' + esc((P.subjects || []).length) + '</span><span class="stat-label">exams</span></div>' +
+      "</div>" +
+      "</section>" +
+      '<div class="card plan-card">' +
+      '<div class="card-title"><h2>The three blocks</h2><span class="mini">how the days are grouped</span></div>' +
+      groupsHtml +
+      "</div>" +
+      '<div class="card plan-card">' +
+      '<div class="card-title"><h2>Hours and pace</h2><span class="mini">per subject</span></div>' +
+      hoursHtml +
+      "</div>" +
+      '<section class="plan-days">' +
+      '<div class="sec-head"><h2>Day by day</h2><span>' + esc(days.length) + " days</span></div>" +
+      daysHtml +
+      "</section>" +
+      '<div class="pager"><div class="sec-head"><h2>Subjects</h2></div><div class="chips">' + chips + "</div></div>" +
+      '<footer class="foot"><span>Plan built ' + esc(formatDate(P.built)) + " · exam times 4:30\u20136:30 PM</span></footer>";
+  }
+
   /* ---------- boot ---------- */
 
   function render() {
     if (PAGE === "home") {
       renderHome();
+      return;
+    }
+    if (PAGE === "plan") {
+      renderPlan();
       return;
     }
     var subject = subjectById(PAGE);
@@ -838,6 +973,8 @@
   }
 
   render();
-  startSync();
-  updateSyncLine();
+  if (PAGE !== "plan") {
+    startSync();
+    updateSyncLine();
+  }
 })();

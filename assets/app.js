@@ -588,7 +588,9 @@
       '<input class="topic-input" type="checkbox" id="' + id + '" data-subject="' + esc(s.id) + '" data-topic="' + esc(key) + '"' + (checked ? " checked" : "") + ">" +
       '<label class="topic-label" for="' + id + '">' +
       '<span class="tick" aria-hidden="true"></span>' +
-      '<span class="topic-text' + (checked ? " is-done" : "") + '">' + esc(topic.t) + "</span>" +
+      '<span class="topic-main"><span class="topic-text' + (checked ? " is-done" : "") + '">' + esc(topic.t) + "</span>" +
+      (topic.source ? '<span class="topic-src">' + esc(topic.source) + "</span>" : "") +
+      "</span>" +
       (tag === "focus" ? '<em class="tag tag--focus">Focus</em>' : "") +
       "</label>" +
       "</li>"

@@ -26,13 +26,13 @@ window.PLAN = {
       "exam_weekday": "Sunday",
       "exam_day": "3 Jan",
       "exam_time": "4:30-6:30 PM",
-      "topics": 53,
-      "banked": 9,
-      "banked_note": "midterm only, coursework not entered",
+      "topics": 56,
+      "banked": 35.7,
+      "banked_note": "",
       "final_hours": 42,
       "content_days": "28 Dec - 1 Jan",
       "revision_day": "Sat 2 Jan",
-      "pace": "14 topics on 28 Dec, 12 on 29 Dec, then 8 to 10 a day. About 11 a day overall, the fastest pace in the plan.",
+      "pace": "14 topics on 28 Dec, 12 on 29 Dec, then 8 to 11 a day across the last three days. About 11 a day overall, the fastest pace in the plan.",
       "exam_note": "Chapters 1, 2, 3, 4 and 6 only."
     },
     {
@@ -77,13 +77,13 @@ window.PLAN = {
       "exam_weekday": "Wednesday",
       "exam_day": "13 Jan",
       "exam_time": "4:30-6:30 PM",
-      "topics": 34,
+      "topics": 37,
       "banked": 44.9,
       "banked_note": "",
       "final_hours": 15,
       "content_days": "11 Jan",
       "revision_day": "Tue 12 Jan",
-      "pace": "All 34 topics in one 5-hour pass, then a full day drawing diagrams.",
+      "pace": "All 37 topics in one 5-hour pass, then a full day drawing diagrams.",
       "exam_note": "Two drawing questions from one scenario: use case, activity and sequence diagrams. Week 10 is not included."
     },
     {
@@ -111,13 +111,13 @@ window.PLAN = {
       "exam_weekday": "Monday",
       "exam_day": "18 Jan",
       "exam_time": "4:30-6:30 PM",
-      "topics": 45,
+      "topics": 49,
       "banked": 31,
       "banked_note": "",
       "final_hours": 25,
       "content_days": "6, 8, 11 and 14 Jan",
       "revision_day": "Sun 17 Jan",
-      "pace": "11 to 12 topics a day across four days, then a full problem day.",
+      "pace": "14 topics on 6 Jan, 11 on 8 Jan, 7 on 11 Jan and 17 on 14 Jan, then a full problem day.",
       "exam_note": "Terminology plus problems: time, propagation and transmission, client-server and file distribution, TCP, ports, UDP, longest prefix match."
     }
   ],
@@ -182,7 +182,7 @@ window.PLAN = {
         {
           "subject": "DS211",
           "hours": 7,
-          "what": "Topics 15 to 26, database architecture to group by: two-tier vs three-tier, then keys (superkey, candidate, primary, foreign). Finish on relational algebra: select, project, Cartesian product, join, union, intersection, difference."
+          "what": "Topics 15 to 26, database architecture to group by: two-tier vs three-tier, then keys (superkey, candidate, primary, foreign). Finish on relational algebra: select, project, Cartesian product, join, union, intersection, difference, then relational calculus (DRC) from the section task."
         },
         {
           "subject": "MA214",
@@ -202,7 +202,7 @@ window.PLAN = {
         {
           "subject": "DS211",
           "hours": 6,
-          "what": "Topics 27 to 34, SQL data definition to having: create table with constraints, select-from-where, rename and self join, string operations and ordering, set operations, nulls, aggregates and having. Write every query against a real table."
+          "what": "Topics 27 to 34, SQL data definition to having: create table with constraints, select-from-where, rename and self join, string operations and ordering, SQL single-row functions from Section 4, set operations, nulls, aggregates and having. Write every query against a real table."
         },
         {
           "subject": "MA214",
@@ -222,7 +222,7 @@ window.PLAN = {
         {
           "subject": "DS211",
           "hours": 6,
-          "what": "Topics 35 to 44, nested subqueries to index: some/all/exists, natural and outer joins, views and materialized views, transactions in SQL, not null/unique/check, referential integrity and cascading, index. The heaviest SQL day: do the exercises, do not just read."
+          "what": "Topics 35 to 44, nested subqueries to index: some/all/exists, natural and outer joins, views and materialized views, transactions in SQL, not null/unique/check, referential integrity and cascading, GRANT and REVOKE, index. The heaviest SQL day: do the exercises, do not just read."
         },
         {
           "subject": "MA214",
@@ -327,7 +327,7 @@ window.PLAN = {
         {
           "subject": "IT231",
           "hours": 4,
-          "what": "Topics 1 to 13, what a network is to networks under attack: components, PAN/LAN/MAN/WAN, point-to-point vs broadcast, transmission modes, the Internet, protocols, edge and core, packet vs circuit switching, delay/loss/throughput, layers."
+          "what": "Topics 1 to 14, what a network is to networks under attack: components, topologies, PAN/LAN/MAN/WAN, point-to-point vs broadcast, transmission modes, the Internet, protocols, edge and core, packet vs circuit switching, delay/loss/throughput, layers."
         }
       ]
     },
@@ -367,7 +367,7 @@ window.PLAN = {
         {
           "subject": "IT231",
           "hours": 4,
-          "what": "Topics 14 to 24, application layer: client-server vs P2P, processes and sockets, HTTP persistent vs non-persistent, request and response messages, status codes, cookies, caching and proxies, SMTP and IMAP, DNS, content distribution."
+          "what": "Topics 15 to 25, application layer: client-server vs P2P, processes and sockets, HTTP persistent vs non-persistent, request and response messages, status codes, cookies, caching and proxies, SMTP and IMAP, DNS, content distribution."
         }
       ]
     },
@@ -412,7 +412,7 @@ window.PLAN = {
         {
           "subject": "IT240",
           "hours": 5,
-          "what": "Topics 24 to 32, UML and the diagrams: use case, activity, sequence, class, statechart, component and deployment. Then skim topics 1 to 23 and 33 to 34 for the vocabulary theory questions use (waterfall, evolutionary, RUP, agile, Scrum, XP, requirements). Week 10 is out of scope."
+          "what": "Topics 24 to 32, UML and the diagrams: use case, activity, sequence, class, statechart, component and deployment. Then skim topics 1 to 23 and 33 to 37 for the vocabulary theory questions use (waterfall, V-model, verification vs validation, CASE tools, evolutionary, RUP, agile, Scrum, XP, requirements). Week 10 is out of scope."
         },
         {
           "subject": "ST222",
@@ -422,7 +422,7 @@ window.PLAN = {
         {
           "subject": "IT231",
           "hours": 3,
-          "what": "Topics 25 to 31, transport layer: multiplexing and demultiplexing, UDP, reliable data transfer, TCP, flow control, congestion control. Learn the port numbers and which protocol each application uses."
+          "what": "Topics 26 to 32, transport layer: multiplexing and demultiplexing, UDP, reliable data transfer, TCP, flow control, congestion control. Learn the port numbers and which protocol each application uses."
         }
       ]
     },
@@ -472,7 +472,7 @@ window.PLAN = {
         {
           "subject": "IT231",
           "hours": 4,
-          "what": "Topics 32 to 45, network layer to the labs: forwarding, longest prefix matching, IPv4 format, NAT and DHCP, IPv6, SDN, then IP classes, subnet masks, VLSM. Practise longest-prefix and subnetting problems. The Cisco IOS and Packet Tracer topics are lab material and the lowest priority for a written exam."
+          "what": "Topics 33 to 49, network layer to the labs: forwarding, longest prefix matching, IPv4 format, NAT and DHCP, IPv6, SDN, then IP classes, subnet masks, VLSM, route aggregation and supernetting. Firewalls and wireless access points, and the switch vs router comparison, come from Section 1. Practise longest-prefix and subnetting problems. The Cisco IOS and Packet Tracer topics are lab material and the lowest priority for a written exam."
         }
       ]
     },

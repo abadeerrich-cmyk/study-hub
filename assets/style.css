@@ -765,7 +765,7 @@ h1.display .grad {
 
 .topic-label {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   min-height: 46px;
   padding: 9px 10px 9px 8px;
@@ -779,6 +779,7 @@ h1.display .grad {
 
 .tick {
   flex: 0 0 20px;
+  margin-top: 1px;
   width: 20px;
   height: 20px;
   border-radius: 6px;
@@ -804,6 +805,26 @@ h1.display .grad {
 .topic-text {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+.topic-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1px 10px;
+}
+
+.topic-src {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.015em;
+  color: var(--faint);
+  white-space: nowrap;
 }
 
 .topic-text.is-done {

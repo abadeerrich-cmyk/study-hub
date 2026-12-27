@@ -48,6 +48,7 @@ window.STUDY = {
         { t: "Evolutionary development" },
         { t: "Prototyping process model" },
         { t: "Incremental and spiral models" },
+        { t: "The V-model" },
         { t: "Rational Unified Process (RUP)" },
         { t: "Process iteration" },
         { t: "What is agility and the cost of change" },
@@ -57,6 +58,7 @@ window.STUDY = {
         { t: "Extreme Programming (XP)" },
         { t: "Software requirements: functional and non-functional" },
         { t: "Requirements engineering process" },
+        { t: "Verification vs validation" },
         { t: "System Development Life Cycle (SDLC)" },
         { t: "System modeling and visual modeling" },
         { t: "What is UML and its benefits" },
@@ -70,6 +72,8 @@ window.STUDY = {
         { t: "Component and deployment diagram" },
         { t: "Data flow diagrams (DFD) and context model" },
         { t: "Analysis model and object-oriented modelling" }
+        ,
+        { t: "CASE tools" }
       ],
       paper: {
         parts: [
@@ -143,12 +147,14 @@ window.STUDY = {
         { t: "Relational algebra: Cartesian product and join" },
         { t: "Union, intersection and set difference" },
         { t: "Assignment and rename" },
+        { t: "Relational calculus (DRC)" },
         { t: "Aggregate functions and group by" },
         { t: "SQL data definition and domain types" },
         { t: "Integrity constraints in create table" },
         { t: "Basic SQL query structure: select, from, where" },
         { t: "Rename operation and self join" },
         { t: "String operations and ordering" },
+        { t: "SQL single-row functions (character, number, date, conversion)" },
         { t: "SQL set operations" },
         { t: "Null values" },
         { t: "SQL aggregate functions and having" },
@@ -160,6 +166,7 @@ window.STUDY = {
         { t: "Transactions in SQL" },
         { t: "Constraints: not null, unique, check" },
         { t: "Referential integrity and cascading actions" },
+        { t: "Data control language: GRANT and REVOKE" },
         { t: "SQL data types and schemas" },
         { t: "Index definition" },
         { t: "Database design phases and design pitfalls" },
@@ -177,7 +184,21 @@ window.STUDY = {
       ],
       prefinalMax: 50,
       grades: {
-        coursework: { value: "", max: "30" },
+        coursework: {
+          value: "26.7", max: "30",
+          breakdown: {
+            label: "Coursework sheet",
+            total: "40 / 45",
+            scaled: "26.7 / 30",
+            items: [
+              "Quiz 1 2/10, dropped",
+              "Quiz 2 7.5/10, doubled to 15/20",
+              "Project 10/10",
+              "Attendance 10/10",
+              "Participation 5/5"
+            ]
+          }
+        },
         midterm: { value: "9", max: "20" },
         final: { value: "", max: "50" }
       }
@@ -205,6 +226,7 @@ window.STUDY = {
       topics: [
         { t: "What is a computer network" },
         { t: "Network components: NIC, switch, router, server and client" },
+        { t: "Firewalls and wireless access points (switch vs router comparison)" },
         { t: "Client-server network examples" },
         { t: "Network categories: PAN, LAN, MAN, WAN" },
         { t: "Connection types: point-to-point and broadcast" },
@@ -246,6 +268,7 @@ window.STUDY = {
         { t: "IP address classes and 32-bit addressing" },
         { t: "Subnet masks and subnetting" },
         { t: "VLSM and subnet design (section)" },
+        { t: "Route aggregation and supernetting" },
         { t: "Cisco IOS access and basic device configuration (section)" },
         { t: "Packet Tracer: switch and router configuration (lab)" }
       ],

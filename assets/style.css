@@ -1040,9 +1040,10 @@ h1.display .grad {
 
 .group-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--sp-3);
+  gap: 2px var(--sp-3);
 }
 
 .group-title {
@@ -1053,6 +1054,7 @@ h1.display .grad {
 
 .group-window {
   flex: 0 0 auto;
+  margin-left: auto;
   font-size: var(--fs-xs);
   color: var(--faint);
   white-space: nowrap;

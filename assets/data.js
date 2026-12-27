@@ -7,6 +7,13 @@
    exam.date  write it like this: "2027-01-11"
    exam.time  optional: "09:00"
    grades     numbers, or leave empty ""
+
+   paper      the shape of the final paper, as the doctor described it.
+              parts[].label / count / marks / note / items[].label+marks+note
+              total     the paper total, when it is known
+              scope     chapter numbers: { in: [...], out: [...] }
+              Any part of it can be left out; the block hides what it does
+              not have. A subject with no paper block shows no block.
    ============================================================ */
 
 window.STUDY = {
@@ -38,11 +45,16 @@ window.STUDY = {
         { t: "Development methodology (Waterfall)" },
         { t: "Week 10: reading only, not in the final", tag: "reading" }
       ],
-      notes: [
-        "Essay question: they give you a scenario and ask for two diagrams from anywhere in the course.",
-        "Focus on Use Case, Activity and Sequence.",
-        "Week 10 is reading only and not in the final."
-      ],
+      paper: {
+        parts: [
+          { label: "Essay", count: 2, note: "One scenario, and you draw two diagrams from it, chosen from anywhere in the curriculum." },
+          { label: "Focus on", items: [
+            { label: "Use Case Diagram" },
+            { label: "Activity Diagram" },
+            { label: "Sequence Diagram" }
+          ] }
+        ]
+      },
       prefinalMax: 50,
       grades: {
         coursework: {
@@ -75,6 +87,9 @@ window.STUDY = {
       instructor: "Eng. Omnia",
       accent: "#45d9a6", accent2: "#4cc9f0",
       exam: { date: "2027-01-03", time: "16:30", end: "18:30", place: "" },
+      paper: {
+        scope: { in: ["1", "2", "3", "4", "6"], out: ["7"] }
+      },
       topics: [
         { t: "ERD: entities and relationships" },
         { t: "Relationship Types (1:1, 1:N, M:N)" },
@@ -107,6 +122,18 @@ window.STUDY = {
       instructor: "Course instructor",
       accent: "#ffb454", accent2: "#ff7a59",
       exam: { date: "2027-01-18", time: "16:30", end: "18:30", place: "" },
+      paper: {
+        parts: [
+          { label: "Terminology", note: "Complete-the-term questions." },
+          { label: "Problems", note: "Other questions as well. Nothing that needs memorising." },
+          { label: "Problems to focus on", items: [
+            { label: "Time, propagation and transmission" },
+            { label: "Client-server and file distribution" },
+            { label: "TCP, ports and UDP", note: "Chapter 3" },
+            { label: "Longest prefix match", note: "Chapter 4" }
+          ] }
+        ]
+      },
       topics: [
         { t: "Application Layer" },
         { t: "Transport Layer (TCP / UDP)" },
@@ -173,6 +200,17 @@ window.STUDY = {
       instructor: "",
       accent: "#b892ff", accent2: "#7f9dff",
       exam: { date: "2027-01-16", time: "16:30", end: "18:30", place: "" },
+      paper: {
+        total: 50,
+        parts: [
+          { label: "True or False", count: 10, marks: 10 },
+          { label: "Multiple choice", count: 8, marks: 15 },
+          { label: "Essay", count: 2, marks: 25, items: [
+            { label: "Chi-square", marks: 15 },
+            { label: "Correlation", marks: 10 }
+          ] }
+        ]
+      },
       topics: [],
       notes: [],
       prefinalMax: 50,

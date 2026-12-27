@@ -854,6 +854,129 @@ h1.display .grad {
   border: 1px solid var(--line);
 }
 
+/* ---------- final exam paper ---------- */
+
+.paper .card-title { margin-bottom: 4px; }
+
+.paper-rows { display: grid; }
+
+.paper-row {
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+
+.paper-rows > .paper-row:first-child { border-top: 0; padding-top: 2px; }
+
+.paper-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.paper-kind {
+  font-size: var(--fs-body);
+  color: var(--text);
+  letter-spacing: -0.012em;
+}
+
+.paper-meta {
+  flex: 0 0 auto;
+  font-size: var(--fs-sm);
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.paper-meta b { color: #d7dbe6; font-weight: 500; }
+.paper-meta .dot { margin: 0 7px; color: var(--line-3); }
+
+.paper-note {
+  margin: 5px 0 0;
+  max-width: 54ch;
+  font-size: var(--fs-sm);
+  line-height: 1.62;
+  color: #b6bccb;
+}
+
+.paper-items {
+  display: grid;
+  gap: 7px;
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paper-items li {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-inline-start: 13px;
+  font-size: var(--fs-sm);
+  color: #c4cad8;
+}
+
+.paper-items li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.68em;
+  width: 5px;
+  height: 1px;
+  background: var(--line-3);
+}
+
+.paper-items .paper-meta { font-size: var(--fs-xs); }
+
+.paper-row--scope { padding-bottom: 4px; border-top: 0; }
+.paper-rows + .paper-row--scope { border-top: 1px solid var(--line); }
+
+.scope-line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 4px 0;
+}
+
+.scope-label {
+  flex: 0 0 auto;
+  min-width: 96px;
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.scope-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.scope-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-sm);
+}
+
+.scope-pill.is-out {
+  color: var(--faint);
+  background: transparent;
+  border: 1px dashed var(--line-2);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
 /* ---------- empty state ---------- */
 
 .empty {

@@ -646,6 +646,59 @@
 
 
 
+  function paperCard(s) {
+    var p = s.paper;
+    if (!p) return "";
+    var parts = p.parts || [];
+    var scope = p.scope || null;
+    if (!parts.length && !scope) return "";
+
+    function marks(v) {
+      return "<b>" + esc(v) + " marks</b>";
+    }
+
+    var rows = parts.map(function (part) {
+      var meta = [];
+      if (part.count) meta.push(esc(part.count) + (Number(part.count) === 1 ? " question" : " questions"));
+      if (part.marks) meta.push(marks(part.marks));
+      var head = '<div class="paper-line"><span class="paper-kind">' + esc(part.label) + "</span>" +
+        (meta.length ? '<span class="paper-meta">' + meta.join('<span class="dot">\u00b7</span>') + "</span>" : "") +
+        "</div>";
+      var note = part.note ? '<p class="paper-note">' + esc(part.note) + "</p>" : "";
+      var items = (part.items || []).length
+        ? '<ul class="paper-items">' + part.items.map(function (it) {
+            var right = it.marks ? marks(it.marks) : (it.note ? esc(it.note) : "");
+            return "<li><span>" + esc(it.label) + "</span>" +
+              (right ? '<span class="paper-meta">' + right + "</span>" : "") + "</li>";
+          }).join("") + "</ul>"
+        : "";
+      return '<div class="paper-row">' + head + note + items + "</div>";
+    }).join("");
+
+    var scopeHtml = "";
+    if (scope) {
+      function pills(list, out) {
+        return '<span class="scope-pills">' + (list || []).map(function (n) {
+          return '<span class="scope-pill' + (out ? " is-out" : "") + '">' + esc(n) + "</span>";
+        }).join("") + "</span>";
+      }
+      scopeHtml = '<div class="paper-row paper-row--scope">' +
+        '<div class="scope-line"><span class="scope-label">In the final</span>' + pills(scope.in, false) + "</div>" +
+        ((scope.out || []).length
+          ? '<div class="scope-line"><span class="scope-label">Not in the final</span>' + pills(scope.out, true) + "</div>"
+          : "") +
+        "</div>";
+    }
+
+    return '<section class="card paper">' +
+      '<div class="card-title"><h2>Final exam</h2>' +
+      (p.total ? '<span class="mini">' + esc(p.total) + " marks</span>" : "") +
+      "</div>" +
+      (rows ? '<div class="paper-rows">' + rows + "</div>" : "") +
+      scopeHtml +
+      "</section>";
+  }
+
   function renderSubject(s) {
     var st = stats(s);
     var exam = s.exam || {};
@@ -688,6 +741,7 @@
       "</section>" +
       '<div class="cols">' +
       '<div class="col-main">' +
+      paperCard(s) +
       '<div class="card">' +
       '<div class="card-title"><h2>What to study</h2><span class="mini" data-count>' +
       (st.total ? st.done + " of " + st.total + " done" : "Not set yet") +

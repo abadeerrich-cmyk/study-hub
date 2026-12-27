@@ -50,6 +50,9 @@
   var syncTimer = null;
   var syncState = "off";        // off | saving | saved | error
   var touched = false;
+  var creating = false;
+  var inFlight = false;
+  var dirty = false;
 
   function lsGet(key) {
     try { return window.localStorage.getItem(key); } catch (err) { return null; }
@@ -130,7 +133,9 @@
   }
 
   function pushNow() {
-    if (!syncId) return;
+    if (!syncId) { pushSoon(); return; }
+    if (inFlight) { dirty = true; return; }
+    inFlight = true;
     syncState = "saving";
     updateSyncLine();
     var body = syncPayload();
@@ -139,33 +144,51 @@
       headers: { "Content-Type": "application/json" },
       body: body
     }).then(function () {
+      inFlight = false;
       syncState = "saved";
       updateSyncLine();
+      if (dirty) { dirty = false; pushNow(); }
     }, function () {
+      inFlight = false;
       syncState = "error";
       updateSyncLine();
+      if (dirty) { dirty = false; pushNow(); }
     });
   }
 
   function pushSoon() {
-    if (syncId) {
-      clearTimeout(syncTimer);
-      syncTimer = setTimeout(pushNow, 900);
-      return;
-    }
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () {
+      if (syncId) pushNow();
+      else createBlob();
+    }, 900);
+  }
+
+  function createBlob() {
+    if (creating) return;
+    creating = true;
+    syncState = "saving";
+    updateSyncLine();
     request(SYNC_API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: syncPayload()
     }).then(function (obj) {
-      if (!obj || !obj.id) throw new Error("no id");
+      creating = false;
+      if (!obj || !obj.id) {
+        syncState = "error";
+        updateSyncLine();
+        return;
+      }
       syncId = String(obj.id);
       lsSet(SYNC_ID_KEY, syncId);
       setUrlId(syncId);
       carryParam();
       syncState = "saved";
       updateSyncLine();
+      if (dirty) { dirty = false; pushNow(); }
     }, function () {
+      creating = false;
       syncState = "error";
       updateSyncLine();
     });

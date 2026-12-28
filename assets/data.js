@@ -480,7 +480,17 @@ window.STUDY = {
       ],
       prefinalMax: 50,
       grades: {
-        coursework: { value: "", max: "30" },
+        coursework: {
+          value: "20", max: "30",
+          breakdown: {
+            label: "Coursework sheet",
+            total: "20 / 30",
+            items: [
+              "Quiz 1 10/10",
+              "Quiz 2 10/10"
+            ]
+          }
+        },
         midterm: { value: "13", max: "20" },
         final: { value: "", max: "50" }
       }

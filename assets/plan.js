@@ -44,8 +44,8 @@ window.PLAN = {
       "exam_day": "5 Jan",
       "exam_time": "4:30-6:30 PM",
       "topics": 28,
-      "banked": 13,
-      "banked_note": "midterm only, coursework not entered",
+      "banked": 33,
+      "banked_note": "",
       "final_hours": 28,
       "content_days": "28 Dec - 1 Jan",
       "revision_day": "Mon 4 Jan",
@@ -129,7 +129,7 @@ window.PLAN = {
         "MA214"
       ],
       "window": "28 Dec - 5 Jan",
-      "reason": "The first two exams. Databases has 35.7 of 50 banked; Maths has only the midterm, with its coursework not entered. These are the two you have studied least for, and both are pen-and-paper problem work: SQL and relational algebra, elimination and matrices. Same practice loop, so they share one block."
+      "reason": "The first two exams. Databases has 35.7 of 50 banked and Maths 33 of 50. These are the two you have studied least for, and both are pen-and-paper problem work: SQL and relational algebra, elimination and matrices. Same practice loop, so they share one block."
     },
     {
       "title": "OOP + Software Engineering",

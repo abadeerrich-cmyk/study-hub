@@ -304,6 +304,19 @@ window.STUDY = {
       instructor: "",
       accent: "#ff7a90", accent2: "#ff6fae",
       exam: { date: "2027-01-10", time: "16:30", end: "18:30", place: "" },
+      paper: {
+        parts: [
+          { label: "MCQ", count: 25, note: "From Dr. Asmaa. Theory plus output questions; GUI and Database are mostly MCQ." },
+          { label: "Essay", count: 2, note: "From Dr. Yasser. Write complete code, focused on these four topics." },
+          { label: "Focus on", items: [
+            { label: "Encapsulation" },
+            { label: "Inheritance" },
+            { label: "Polymorphism" },
+            { label: "Abstraction" }
+          ] }
+        ],
+        note: "Event handling and JOptionPane: one or a few questions. Interfaces and classes carry the heaviest weight."
+      },
       topics: [
         { t: "Java program structure and compiling", source: "Week 1" },
         { t: "JVM, JRE and JDK", source: "Week 1" },

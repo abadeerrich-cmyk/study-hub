@@ -322,7 +322,7 @@ window.PLAN = {
         {
           "subject": "CS215",
           "hours": 6,
-          "what": "Topics 1 to 14, Java program structure to encapsulation: JVM/JRE/JDK, types, operators, if/switch, loops, methods, arrays, packages, classes and objects, constructors, access modifiers, getters and setters, this. Write a small class for each of the last five."
+          "what": "Topics 1 to 14, Java program structure to encapsulation: JVM/JRE/JDK, types, operators, if/switch, loops, methods, arrays, packages, classes and objects, constructors, access modifiers, getters and setters, this. Classes carry weight in the paper, so write a complete class for each of the last five: fields, constructor, getters and setters, and a main that runs it."
         },
         {
           "subject": "IT231",
@@ -342,7 +342,7 @@ window.PLAN = {
         {
           "subject": "CS215",
           "hours": 6,
-          "what": "Topics 15 to 27, inheritance to interfaces: overriding vs overloading, ad hoc vs universal polymorphism, inclusion and parametric, abstract classes, final and static, initializer blocks, try/catch/finally, throw and throws, custom exceptions, interfaces vs abstract classes. Code one example per topic."
+          "what": "Topics 15 to 27, inheritance to interfaces: overriding vs overloading, ad hoc vs universal polymorphism, inclusion and parametric, abstract classes, final and static, initializer blocks, try/catch/finally, throw and throws, custom exceptions, interfaces vs abstract classes. Code one example per topic, and write the whole class by hand for each of encapsulation, inheritance, polymorphism, abstraction and interfaces."
         },
         {
           "subject": "ST222",
@@ -362,7 +362,7 @@ window.PLAN = {
         {
           "subject": "CS215",
           "hours": 6,
-          "what": "Topics 28 to 34, GUI to JDBC: AWT, Swing, events, collections (List, Set, Queue, Map), streams, file handling, database connectivity. Read and run the examples; this day is code reading more than writing."
+          "what": "Topics 28 to 34, GUI to JDBC: AWT, Swing, event handling with listeners, JOptionPane dialogs for input and output, collections (List, Set, Queue, Map), streams, file handling, database connectivity. GUI and database are the MCQ-heavy part of the paper, so run every example and predict its output before you run it."
         },
         {
           "subject": "IT231",
@@ -382,7 +382,7 @@ window.PLAN = {
         {
           "subject": "CS215",
           "hours": 8,
-          "what": "Revision only. Write code by hand for the topics you were slowest on (inheritance, interfaces, exceptions, collections), then answer past questions."
+          "what": "Revision only. Hand-write code for the areas the paper leans on: classes, interfaces, inheritance, polymorphism and abstraction. Then 25 MCQ-style questions mixing theory and output, one event handling question, one JOptionPane question, and one complete program written on paper."
         }
       ]
     },

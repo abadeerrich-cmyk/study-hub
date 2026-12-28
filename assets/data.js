@@ -279,15 +279,13 @@ window.STUDY = {
       prefinalMax: 50,
       grades: {
         coursework: {
-          value: "22", max: "30",
+          value: "20", max: "30",
           breakdown: {
             label: "Coursework sheet",
-            total: "22 / 30",
+            total: "20 / 30",
             items: [
-              "Attendance 5/5",
-              "Quiz 1 2/5",
-              "Quiz 2 0/5",
-              "Section quiz 5/5",
+              "Quiz 1 5/10",
+              "Quiz 2 5/10",
               "Activities 10/10"
             ]
           }

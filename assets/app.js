@@ -399,6 +399,100 @@
     };
   }
 
+  /* ---------- what the final has to carry ----------
+     A band is a percentage of the whole paper (paperTotal, 100), which is the
+     50 marks already banked plus the 50 in the final. So the final mark a band
+     still needs is the band minus the banked mark, and anything above the
+     final's own maximum is out of reach rather than a number to chase. */
+
+  var BANDS_FALLBACK = [
+    { label: "A+", min: 95 }, { label: "A", min: 90 }, { label: "A-", min: 85 },
+    { label: "B+", min: 80 }, { label: "B", min: 75 }, { label: "B-", min: 70 },
+    { label: "C+", min: 65 }, { label: "C", min: 60 }, { label: "C-", min: 55 },
+    { label: "D", min: 50 }
+  ];
+
+  function bands() {
+    return DATA.bands && DATA.bands.length ? DATA.bands : BANDS_FALLBACK;
+  }
+
+  function bandMin(label) {
+    var list = bands();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].label === label) return Number(list[i].min);
+    }
+    return null;
+  }
+
+  function finalMax(s) {
+    var f = (s.grades && s.grades.final) || {};
+    var m = parseFloat(f.max);
+    return isNaN(m) ? 50 : m;
+  }
+
+  function need(s, label) {
+    var min = bandMin(label);
+    if (min === null) return null;
+    var pf = prefinal(s);
+    var n = Math.round((min - pf.sum) * 10) / 10;
+    return { label: label, need: n, banked: pf.sum, max: finalMax(s), reachable: n <= finalMax(s) + 0.001 };
+  }
+
+  function needText(n) {
+    if (!n) return "\u2014";
+    return n.reachable ? fmt(n.need) : "out of reach";
+  }
+
+  function focusOrder() {
+    return SUBJECTS.slice().sort(function (a, b) {
+      var d = prefinal(a).sum - prefinal(b).sum;
+      if (d) return d;
+      var da = (a.exam && a.exam.date) || "9999-99-99";
+      var db = (b.exam && b.exam.date) || "9999-99-99";
+      return da < db ? -1 : da > db ? 1 : 0;
+    });
+  }
+
+  function bandsLine(s) {
+    var wanted = ["A", "B", "C"];
+    var cells = wanted.map(function (label) {
+      var n = need(s, label);
+      if (!n) return "";
+      return '<span class="band' + (n.reachable ? "" : " is-out") + '">' + esc(label) +
+        " <b>" + esc(needText(n)) + "</b></span>";
+    }).filter(Boolean).join('<span class="dot">\u00b7</span>');
+    if (!cells) return "";
+    return '<div class="bands">' +
+      '<span class="bands-k">Final mark needed</span>' +
+      '<span class="bands-v">' + cells + "</span>" +
+      "</div>";
+  }
+
+  function focusCard() {
+    var rows = focusOrder().map(function (s) {
+      var pf = prefinal(s);
+      var a = need(s, "A");
+      var c = need(s, "C");
+      return '<li class="focus-row">' +
+        '<div class="focus-top">' +
+        '<a class="focus-name" href="' + href(s) + '"><em>' + esc(s.code || "") + "</em>" +
+        esc(s.short || s.en) + "</a>" +
+        '<span class="focus-date">' + esc(hasExam(s) ? shortDate(s.exam.date) : "no date yet") + "</span>" +
+        "</div>" +
+        '<div class="focus-meta">' +
+        '<span class="focus-banked">' + fmt(pf.sum) + " banked</span>" +
+        '<span class="focus-need' + (a && !a.reachable ? " is-out" : "") + '">A <b>' + esc(needText(a)) + "</b></span>" +
+        '<span class="focus-need' + (c && !c.reachable ? " is-out" : "") + '">C <b>' + esc(needText(c)) + "</b></span>" +
+        "</div></li>";
+    }).join("");
+    return '<section class="card focus">' +
+      '<div class="card-title"><h2>What the final has to carry</h2><span class="mini">hardest first</span></div>' +
+      '<p class="focus-lead">A grade is a percentage of the ' + esc(String(DATA.paperTotal || 100)) +
+      "-mark paper: the 50 you already have plus the 50 in the final. Ordered by how much of the final each one still needs, so the top row is the one that has to carry most.</p>" +
+      '<ul class="focus-list">' + rows + "</ul>" +
+      "</section>";
+  }
+
   function overall() {
     var done = 0;
     var total = 0;
@@ -557,6 +651,7 @@
       "</div>" +
       "</section>" +
       notice() +
+      focusCard() +
       '<section>' +
       '<div class="sec-head"><h2>Subjects</h2><span>by exam date</span></div>' +
       '<div class="tiles">' +
@@ -644,6 +739,7 @@
       '<b class="' + (isNaN(fv) ? "is-empty" : "") + '">' + esc(isNaN(fv) ? "\u2014" : fmt(fv)) +
       " <i>/ " + esc(fMax) + "</i></b></div>" +
       bdHtml +
+      bandsLine(s) +
       "</div>"
     );
   }
@@ -941,6 +1037,7 @@
       '<div class="stat"><span class="stat-value">' + esc((P.subjects || []).length) + '</span><span class="stat-label">exams</span></div>' +
       "</div>" +
       "</section>" +
+      focusCard() +
       '<div class="card plan-card">' +
       '<div class="card-title"><h2>The three blocks</h2><span class="mini">how the days are grouped</span></div>' +
       groupsHtml +

@@ -13,6 +13,11 @@
               tick; k keeps the old text as the key when the course renamed
               a topic you had already ticked.
 
+   bands      the grade bands, as a percentage of the whole paper: 50 marks
+              before the final plus 50 in the final, out of 100. Every page
+              works out the final mark needed from these, so changing a band
+              or a banked mark changes the page on its own.
+
    paper      the shape of the final paper, as the doctor described it.
               parts[].label / count / marks / note / items[].label+marks+note
               total     the paper total, when it is known
@@ -25,6 +30,21 @@ window.STUDY = {
   student: "Abadeer",
   term: "First term 2026/2027",
   updated: "",
+
+  paperTotal: 100,
+
+  bands: [
+    { label: "A+", min: 95 },
+    { label: "A",  min: 90 },
+    { label: "A-", min: 85 },
+    { label: "B+", min: 80 },
+    { label: "B",  min: 75 },
+    { label: "B-", min: 70 },
+    { label: "C+", min: 65 },
+    { label: "C",  min: 60 },
+    { label: "C-", min: 55 },
+    { label: "D",  min: 50 }
+  ],
 
   subjects: [
     {

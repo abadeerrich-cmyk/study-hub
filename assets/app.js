@@ -837,22 +837,6 @@
     return { code: code, short: code, name: code };
   }
 
-  /* The plan source points at the textbook for the two Probability topics that
-     have no lecture. He does not want textbook work, so the page states the exam
-     scope instead of crediting the book. Data in plan.js stays as supplied. */
-  var PACE_FIX = {
-    ST222:
-      "About 7 topics a day across three blocks. Chi-square and correlation are in the final, but no lecture is posted for them."
-  };
-  var GROUP_FIX = {
-    "Databases + Maths 3":
-      "The first two exams. Databases has 35.7 of 50 banked; Maths has only the midterm, with its coursework not entered. These are the two you have studied least for, and both are pen-and-paper problem work: SQL and relational algebra, elimination and matrices. Same practice loop, so they share one block."
-  };
-  var WHAT_FIX = {
-    "2027-01-14|ST222":
-      "Topics 16 to 22, hypothesis testing to paired comparison, then the two essay questions: chi-square tests (15 marks) and correlation (10 marks). No lecture is posted for those two, so make sure you can run one chi-square and one correlation question end to end."
-  };
-
   function renderPlan() {
     var P = window.PLAN;
     var bar = '<div class="bar">' + brandBlock("Finals plan", DATA.term || "") +
@@ -896,7 +880,7 @@
         '<div class="group-top"><span class="group-title">' +
         esc(String(g.title).replace(/\+\s+/g, "+\u00a0")) + "</span>" +
         '<span class="group-window">' + esc(g.window) + "</span></div>" +
-        '<p class="group-reason">' + esc(GROUP_FIX[g.title] || g.reason) + "</p></div>";
+        '<p class="group-reason">' + esc(g.reason) + "</p></div>";
     }).join("");
 
     var hoursHtml = (P.subjects || []).map(function (s) {
@@ -906,7 +890,7 @@
         '<span class="hrow-hours">' + esc(s.final_hours) + " h</span></div>" +
         '<div class="hrow-sub">' + esc(s.exam_weekday) + " " + esc(s.exam_day) + " · " +
         esc(s.exam_time) + " · " + esc(s.topics) + " topics</div>" +
-        '<p class="hrow-pace">' + esc(PACE_FIX[s.code] || s.pace) + "</p></div>";
+        '<p class="hrow-pace">' + esc(s.pace) + "</p></div>";
     }).join("");
 
     var daysHtml = days.map(function (d) {
@@ -925,7 +909,7 @@
           esc(sub.short || sub.name) + "</span>" +
           '<span class="dblock-h">' + esc(b.hours) + " h</span></div>" +
           '<p class="dblock-what">' +
-          esc(WHAT_FIX[d.date + "|" + b.subject] || b.what) + "</p></li>";
+          esc(b.what) + "</p></li>";
       }).join("");
 
       return '<article class="' + cls + '" id="day-' + esc(d.date) + '">' +

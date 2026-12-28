@@ -100,7 +100,7 @@ window.PLAN = {
       "final_hours": 22,
       "content_days": "7, 11 and 14 Jan",
       "revision_day": "Fri 15 Jan",
-      "pace": "About 7 topics a day across three blocks, plus chi-square and correlation from the book.",
+      "pace": "About 7 topics a day across three blocks. Chi-square and correlation are in the final, but no lecture file is posted for them: that is a gap in the subject, and the file has to come from the doctor.",
       "exam_note": "10 true/false, 8 MCQ, then chi-square (15 marks) and correlation (10 marks) as essays."
     },
     {
@@ -129,7 +129,7 @@ window.PLAN = {
         "MA214"
       ],
       "window": "28 Dec - 5 Jan",
-      "reason": "The first two exams, and the two where almost nothing is banked, so the final carries nearly the whole mark. Both are pen-and-paper problem work: SQL and relational algebra, elimination and matrices. Same practice loop, so they share one block."
+      "reason": "The first two exams. Databases has 35.7 of 50 banked; Maths has only the midterm, with its coursework not entered. These are the two you have studied least for, and both are pen-and-paper problem work: SQL and relational algebra, elimination and matrices. Same practice loop, so they share one block."
     },
     {
       "title": "OOP + Software Engineering",
@@ -467,7 +467,7 @@ window.PLAN = {
         {
           "subject": "ST222",
           "hours": 6,
-          "what": "Topics 16 to 22, hypothesis testing to paired comparison, then the two chapters your essay questions come from: chi-square tests (15 marks) and correlation (10 marks). No lecture file covers those two, so work from the book and solve one chi-square and one correlation question end to end."
+          "what": "Topics 16 to 22, hypothesis testing to paired comparison, then the two essay questions: chi-square tests (15 marks) and correlation (10 marks). No lecture file is posted for those two, so that is a gap in the subject and the file has to come from the doctor. Solve one chi-square and one correlation question end to end."
         },
         {
           "subject": "IT231",

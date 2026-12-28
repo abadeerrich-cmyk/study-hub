@@ -32,7 +32,7 @@ window.PLAN = {
       "final_hours": 42,
       "content_days": "28 Dec - 1 Jan",
       "revision_day": "Sat 2 Jan",
-      "pace": "14 topics on 28 Dec, 12 on 29 Dec, then 8 to 11 a day across the last three days. About 11 a day overall, the fastest pace in the plan.",
+      "pace": "14 topics on 28 Dec, 13 on 29 Dec, then 9 to 11 a day across the last three days. About 11 a day overall, the fastest pace in the plan.",
       "exam_note": "Chapters 1, 2, 3, 4 and 6 only."
     },
     {
@@ -182,7 +182,7 @@ window.PLAN = {
         {
           "subject": "DS211",
           "hours": 7,
-          "what": "Topics 15 to 26, database architecture to group by: two-tier vs three-tier, then keys (superkey, candidate, primary, foreign). Finish on relational algebra: select, project, Cartesian product, join, union, intersection, difference, then relational calculus (DRC) from the section task."
+          "what": "Topics 15 to 27, database architecture to relational calculus: two-tier vs three-tier, then keys (superkey, candidate, primary, foreign). Finish on relational algebra: select, project, Cartesian product, join, union, intersection, difference, then relational calculus (DRC) from the section task."
         },
         {
           "subject": "MA214",
@@ -202,7 +202,7 @@ window.PLAN = {
         {
           "subject": "DS211",
           "hours": 6,
-          "what": "Topics 27 to 34, SQL data definition to having: create table with constraints, select-from-where, rename and self join, string operations and ordering, SQL single-row functions from Section 4, set operations, nulls, aggregates and having. Write every query against a real table."
+          "what": "Topics 28 to 36, SQL data definition to having: create table with constraints, select-from-where, rename and self join, string operations and ordering, SQL single-row functions from Section 4, set operations, nulls, aggregates and having. Write every query against a real table."
         },
         {
           "subject": "MA214",
@@ -222,7 +222,7 @@ window.PLAN = {
         {
           "subject": "DS211",
           "hours": 6,
-          "what": "Topics 35 to 44, nested subqueries to index: some/all/exists, natural and outer joins, views and materialized views, transactions in SQL, not null/unique/check, referential integrity and cascading, GRANT and REVOKE, index. The heaviest SQL day: do the exercises, do not just read."
+          "what": "Topics 37 to 47, nested subqueries to index: some/all/exists, natural and outer joins, views and materialized views, transactions in SQL, not null/unique/check, referential integrity and cascading, GRANT and REVOKE, index. The heaviest SQL day: do the exercises, do not just read."
         },
         {
           "subject": "MA214",
@@ -242,7 +242,7 @@ window.PLAN = {
         {
           "subject": "DS211",
           "hours": 6,
-          "what": "Topics 45 to 53, database design and the ER model: entity sets, relationship sets, roles and degree, composite attributes, cardinality, participation, weak entities. Then reduce two ER diagrams to relational schemas by hand."
+          "what": "Topics 48 to 56, database design and the ER model: entity sets, relationship sets, roles and degree, composite attributes, cardinality, participation, weak entities. Then reduce two ER diagrams to relational schemas by hand."
         },
         {
           "subject": "MA214",

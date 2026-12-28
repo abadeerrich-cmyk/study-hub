@@ -382,7 +382,7 @@ window.PLAN = {
         {
           "subject": "CS215",
           "hours": 8,
-          "what": "Revision only. Hand-write code for the areas the paper leans on: classes, interfaces, inheritance, polymorphism and abstraction. Then 25 MCQ-style questions mixing theory and output, one event handling question, one JOptionPane question, and one complete program written on paper."
+          "what": "Revision only. Hand-write code for the areas the paper leans on: classes, interfaces, inheritance, polymorphism and abstraction. Then 25 MCQ-style questions, one mark each, drawn from the whole curriculum and mixing theory and output, watching for the trick questions. One event handling question, one JOptionPane question, and one complete program written on paper."
         }
       ]
     },

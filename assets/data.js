@@ -324,7 +324,7 @@ window.STUDY = {
       exam: { date: "2027-01-10", time: "16:30", end: "18:30", place: "" },
       paper: {
         parts: [
-          { label: "MCQ", count: 25, note: "From Dr. Asmaa. Theory plus output questions; GUI and Database are mostly MCQ." },
+          { label: "MCQ", count: 25, marks: 25, note: "From Dr. Asmaa. 25 questions, one mark each. It draws on the whole curriculum you studied, theory and output, and there are trick questions, so it is not recall only. GUI and Database are mostly MCQ." },
           { label: "Essay", count: 2, note: "From Dr. Yasser. Write complete code, focused on these four topics." },
           { label: "Focus on", items: [
             { label: "Encapsulation" },

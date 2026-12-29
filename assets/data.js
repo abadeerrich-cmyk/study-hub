@@ -214,14 +214,14 @@ window.STUDY = {
       prefinalMax: 50,
       grades: {
         coursework: {
-          value: "26.7", max: "30",
+          value: "30", max: "30",
           breakdown: {
             label: "Coursework sheet",
-            total: "40 / 45",
-            scaled: "26.7 / 30",
+            total: "30 / 30",
             items: [
-              "Quiz 1 2/10, dropped",
-              "Quiz 2 7.5/10, doubled to 15/20",
+              "Quiz 1 10/10",
+              "Quiz 2 10/10",
+              "Activities 10/10",
               "Project 10/10",
               "Attendance 10/10",
               "Participation 5/5"
@@ -509,13 +509,14 @@ window.STUDY = {
       prefinalMax: 50,
       grades: {
         coursework: {
-          value: "20", max: "30",
+          value: "30", max: "30",
           breakdown: {
             label: "Coursework sheet",
-            total: "20 / 30",
+            total: "30 / 30",
             items: [
               "Quiz 1 10/10",
-              "Quiz 2 10/10"
+              "Quiz 2 10/10",
+              "Activities 10/10"
             ]
           }
         },

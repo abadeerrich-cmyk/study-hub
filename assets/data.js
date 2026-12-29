@@ -221,11 +221,16 @@ window.STUDY = {
             items: [
               "Quiz 1 10/10",
               "Quiz 2 10/10",
-              "Activities 10/10",
-              "Project 10/10",
-              "Attendance 10/10",
-              "Participation 5/5"
-            ]
+              "Activities 10/10"
+            ],
+            extra: {
+              label: "Also released, not counted in the 30",
+              items: [
+                "Project 10/10",
+                "Attendance 10/10",
+                "Participation 5/5"
+              ]
+            }
           }
         },
         midterm: { value: "9", max: "20" },

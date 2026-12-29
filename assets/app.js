@@ -778,7 +778,15 @@
         "<b>" + esc(bd.total || "") + (bd.scaled ? " \u2192 " + esc(bd.scaled) : "") + "</b></div>" +
         '<ul class="breakdown-items">' +
         (bd.items || []).map(function (it) { return "<li>" + esc(it) + "</li>"; }).join("") +
-        "</ul></div>";
+        "</ul>" +
+        (bd.extra
+          ? '<div class="breakdown-extra">' +
+            '<span class="breakdown-extra-label">' + esc(bd.extra.label || "") + "</span>" +
+            '<ul class="breakdown-items">' +
+            (bd.extra.items || []).map(function (it) { return "<li>" + esc(it) + "</li>"; }).join("") +
+            "</ul></div>"
+          : "") +
+        "</div>";
     }
     return (
       '<div class="card grades-card">' +

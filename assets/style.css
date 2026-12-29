@@ -1827,3 +1827,20 @@ h1.display .grad {
   .focus-date { margin-left: auto; }
   .focus-meta { flex: 0 0 auto; margin-top: 0; justify-content: flex-end; }
 }
+
+.breakdown-extra {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px dashed var(--line-2);
+}
+
+.breakdown-extra-label {
+  display: block;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.breakdown-extra .breakdown-items { margin-top: 8px; }
+.breakdown-extra .breakdown-items li { color: var(--faint); }

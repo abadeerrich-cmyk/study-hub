@@ -4,6 +4,8 @@
   var DATA = window.STUDY || {};
   var SUBJECTS = Array.isArray(DATA.subjects) ? DATA.subjects : [];
   var STORE_KEY = "studyhub.progress.v1";
+  var SEEDS_KEY = "studyhub.seeds.v1";
+  var UNTICKED_KEY = "studyhub.unticked.v1";
   var COMPONENTS = [
     ["coursework", "Coursework"],
     ["midterm", "Midterm"]
@@ -36,6 +38,59 @@
   function doneList(id) {
     if (!Array.isArray(progress[id])) progress[id] = [];
     return progress[id];
+  }
+
+  function readSet(key) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      var parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function writeSet(key, value) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+    } catch (err) {
+      /* storage blocked in the browser */
+    }
+  }
+
+  /* ---------- topics he finished before the site existed ----------
+     A subject can carry a seedDone block: a set of source labels to tick once.
+     The tick keys are added to whatever is already stored, never replacing it,
+     and the seed is recorded as applied so a topic he unticks later stays
+     unticked. The seed only adds; it never removes a tick. */
+
+  function applySeeds() {
+    var applied = readSet(SEEDS_KEY);
+    var unticked = readSet(UNTICKED_KEY);
+    var added = 0;
+    SUBJECTS.forEach(function (s) {
+      var seed = s.seedDone;
+      if (!seed || !seed.id || applied[seed.id]) return;
+      var wanted = seed.sources || [];
+      var list = doneList(s.id);
+      (s.topics || []).forEach(function (t) {
+        if (wanted.indexOf(t.source) === -1) return;
+        var key = t.k || t.t;
+        if (unticked[key]) return;
+        if (list.indexOf(key) === -1) {
+          list.push(key);
+          added += 1;
+        }
+      });
+      applied[seed.id] = true;
+    });
+    writeSet(SEEDS_KEY, applied);
+    if (added) {
+      saveProgress();
+      markTs(Date.now());
+      pushSoon();
+    }
+    return added;
   }
 
   /* ---------- sync between devices ----------
@@ -883,6 +938,10 @@
     var index = list.indexOf(input.dataset.topic);
     if (input.checked && index === -1) list.push(input.dataset.topic);
     if (!input.checked && index !== -1) list.splice(index, 1);
+    var unticked = readSet(UNTICKED_KEY);
+    if (input.checked) delete unticked[input.dataset.topic];
+    else unticked[input.dataset.topic] = true;
+    writeSet(UNTICKED_KEY, unticked);
     touched = true;
     saveProgress();
     markTs(Date.now());
@@ -1073,6 +1132,7 @@
     app.innerHTML = '<div class="card"><p class="empty">Subject not found.</p><p><a class="chip" href="index.html">All subjects</a></p></div>';
   }
 
+  applySeeds();
   render();
   if (PAGE !== "plan") {
     startSync();

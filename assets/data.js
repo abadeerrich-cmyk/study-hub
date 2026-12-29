@@ -18,6 +18,11 @@
               works out the final mark needed from these, so changing a band
               or a banked mark changes the page on its own.
 
+   seedDone   topics to tick on first load, once, when he has already
+              studied them before the site existed. Matched by source label,
+              merged into whatever is already ticked, never applied twice, and
+              a tick he removes afterwards stays removed.
+
    paper      the shape of the final paper, as the doctor described it.
               parts[].label / count / marks / note / items[].label+marks+note
               total     the paper total, when it is known
@@ -137,6 +142,11 @@ window.STUDY = {
       instructor: "Eng. Omnia",
       accent: "#45d9a6", accent2: "#4cc9f0",
       exam: { date: "2027-01-03", time: "16:30", end: "18:30", place: "" },
+      seedDone: {
+        id: "db-chapters-1-3",
+        label: "Chapters 1 to 3, studied before the site",
+        sources: ["Lecture 01", "Lecture 02", "Lecture 03"]
+      },
       paper: {
         scope: { in: ["1", "2", "3", "4", "6"], out: ["7"] }
       },

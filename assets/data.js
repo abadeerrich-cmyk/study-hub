@@ -101,6 +101,8 @@ window.STUDY = {
       ],
       paper: {
         parts: [
+          { label: "True or False", count: 12 },
+          { label: "Multiple choice", count: 13 },
           { label: "Essay", count: 2, note: "One scenario, and you draw two diagrams from it, chosen from anywhere in the curriculum." },
           { label: "Focus on", items: [
             { label: "Use Case Diagram" },
@@ -148,7 +150,7 @@ window.STUDY = {
         sources: ["Lecture 01", "Lecture 02", "Lecture 03"]
       },
       paper: {
-        scope: { in: ["1", "2", "3", "4", "6"], out: ["7"] }
+        scope: { in: ["1", "2", "3", "4", "6"], out: ["5", "7"] }
       },
       topics: [
         { t: "Database applications and examples", source: "Lecture 01" },
@@ -242,7 +244,7 @@ window.STUDY = {
       code: "IT231",
       en: "Computer Networks Technology",
       short: "Computer Networks",
-      instructor: "Course instructor",
+      instructor: "Dr. Safi",
       accent: "#ffb454", accent2: "#ff7a59",
       exam: { date: "2027-01-18", time: "16:30", end: "18:30", place: "" },
       paper: {
@@ -334,7 +336,7 @@ window.STUDY = {
       code: "CS215",
       en: "Object Oriented Programming",
       short: "OOP",
-      instructor: "",
+      instructor: "Dr. Asmaa Gad and Dr. Yasser",
       accent: "#ff7a90", accent2: "#ff6fae",
       exam: { date: "2027-01-10", time: "16:30", end: "18:30", place: "" },
       paper: {
@@ -412,7 +414,7 @@ window.STUDY = {
       code: "ST222",
       en: "Probability and Statistics-2",
       short: "Probability & Statistics",
-      instructor: "",
+      instructor: "Dr. Abd El-Baset Abdallah",
       accent: "#b892ff", accent2: "#7f9dff",
       exam: { date: "2027-01-16", time: "16:30", end: "18:30", place: "" },
       paper: {
@@ -478,6 +480,9 @@ window.STUDY = {
       instructor: "",
       accent: "#5fd0ff", accent2: "#4d9bff",
       exam: { date: "2027-01-05", time: "16:30", end: "18:30", place: "" },
+      paper: {
+        note: "The doctor has not specified this paper. No question counts, no mark split and no chapter list are posted, so nothing is filled in here. It will show up as soon as he says."
+      },
       topics: [
         { t: "Linear equations and linear systems", source: "Lecture 01" },
         { t: "Modeling real problems with linear systems", source: "Lecture 01" },

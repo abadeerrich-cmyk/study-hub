@@ -814,7 +814,13 @@
     if (!p) return "";
     var parts = p.parts || [];
     var scope = p.scope || null;
-    if (!parts.length && !scope) return "";
+    if (!parts.length && !scope) {
+      if (!p.note) return "";
+      return '<section class="card paper">' +
+        '<div class="card-title"><h2>Final exam</h2></div>' +
+        '<p class="paper-note">' + esc(p.note) + "</p>" +
+        "</section>";
+    }
 
     function marks(v) {
       return "<b>" + esc(v) + " marks</b>";

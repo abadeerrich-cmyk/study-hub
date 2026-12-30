@@ -525,6 +525,8 @@ window.STUDY = {
         { t: "Properties of determinants", source: "Sections" },
         { t: "Determinants by row reduction to triangular form", source: "Sections" },
         { t: "Composite determinant problems", source: "Sections" },
+        { t: "Adjoint matrix", source: "Lecture 11", k: "Adjoint matrix" },
+        { t: "Inverse using the adjoint", source: "Lecture 11", k: "Inverse using the adjoint" },
         { t: "Matrix form of a linear system Ax = b", source: "Sections", k: "Matrix form of a linear system" },
         { t: "Solving a system by matrix inversion x = A^-1 b", source: "Sections" },
         { t: "Cramer's rule", source: "Sections", k: "Cramer's rule" },

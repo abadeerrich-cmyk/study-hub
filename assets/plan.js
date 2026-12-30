@@ -43,13 +43,13 @@ window.PLAN = {
       "exam_weekday": "Tuesday",
       "exam_day": "5 Jan",
       "exam_time": "4:30-6:30 PM",
-      "topics": 42,
+      "topics": 44,
       "banked": 43,
       "banked_note": "",
       "final_hours": 28,
       "content_days": "28 Dec - 1 Jan",
       "revision_day": "Mon 4 Jan",
-      "pace": "7 to 10 topics a day in 3 to 4 hours, then a full revision day.",
+      "pace": "8 to 10 topics a day in 3 to 4 hours, then a full revision day.",
       "exam_note": ""
     },
     {
@@ -207,7 +207,7 @@ window.PLAN = {
         {
           "subject": "MA214",
           "hours": 4,
-          "what": "Topics 15 to 23, solution sets then matrix algebra: unique, none and infinitely many solutions, free variables, homogeneous systems, then matrix equality, addition, scalar multiplication, multiplication and transpose."
+          "what": "Topics 15 to 24, solution sets then matrix algebra: unique, none and infinitely many solutions, free variables, homogeneous systems, then matrix equality, addition, scalar multiplication, multiplication, transpose and the inverse by row operations."
         }
       ]
     },
@@ -227,7 +227,7 @@ window.PLAN = {
         {
           "subject": "MA214",
           "hours": 4,
-          "what": "Topics 24 to 32, inverses and determinants: inverse by row operations, minors and cofactors, determinant properties, determinants by row reduction and the composite problems, then Ax = b, inversion and Cramer's rule. Drill each method once on paper."
+          "what": "Topics 25 to 34, determinants and what they are for: minors and cofactors, 2x2 and 3x3 determinants, properties, row reduction to triangular form, composite problems, then the adjoint and the inverse by adjoint from lecture 11, matrix form Ax = b, inversion and Cramer's rule. Drill each method once on paper."
         }
       ]
     },
@@ -247,7 +247,7 @@ window.PLAN = {
         {
           "subject": "MA214",
           "hours": 4,
-          "what": "Topics 33 to 42, vectors and the spaces they build: R^n operations and their properties, linear combinations, subspaces, independence, spanning sets, basis and dimension, then linear and matrix transformations and eigenvalues. Course finished today."
+          "what": "Topics 35 to 44, vectors and the spaces they build: R^n operations and their properties, linear combinations, subspaces, independence, spanning sets, basis and dimension, then linear and matrix transformations and eigenvalues. Course finished today."
         }
       ]
     },

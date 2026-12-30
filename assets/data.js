@@ -144,11 +144,18 @@ window.STUDY = {
       instructor: "Eng. Omnia",
       accent: "#45d9a6", accent2: "#4cc9f0",
       exam: { date: "2027-01-03", time: "16:30", end: "18:30", place: "" },
-      seedDone: {
-        id: "db-chapters-1-3",
-        label: "Chapters 1 to 3, studied before the site",
-        sources: ["Lecture 01", "Lecture 02", "Lecture 03"]
-      },
+      seedDone: [
+        {
+          id: "db-chapters-1-3",
+          label: "Chapters 1 to 3, studied before the site",
+          sources: ["Lecture 01", "Lecture 02", "Lecture 03"]
+        },
+        {
+          id: "db-chapter-4",
+          label: "Chapter 4, Intermediate SQL",
+          sources: ["Lecture 04"]
+        }
+      ],
       paper: {
         scope: { in: ["1", "2", "3", "4", "6"], out: ["5", "7"] }
       },

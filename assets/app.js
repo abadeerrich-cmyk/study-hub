@@ -69,20 +69,22 @@
     var unticked = readSet(UNTICKED_KEY);
     var added = 0;
     SUBJECTS.forEach(function (s) {
-      var seed = s.seedDone;
-      if (!seed || !seed.id || applied[seed.id]) return;
-      var wanted = seed.sources || [];
-      var list = doneList(s.id);
-      (s.topics || []).forEach(function (t) {
-        if (wanted.indexOf(t.source) === -1) return;
-        var key = t.k || t.t;
-        if (unticked[key]) return;
-        if (list.indexOf(key) === -1) {
-          list.push(key);
-          added += 1;
-        }
+      var seeds = !s.seedDone ? [] : (Array.isArray(s.seedDone) ? s.seedDone : [s.seedDone]);
+      seeds.forEach(function (seed) {
+        if (!seed || !seed.id || applied[seed.id]) return;
+        var wanted = seed.sources || [];
+        var list = doneList(s.id);
+        (s.topics || []).forEach(function (t) {
+          if (wanted.indexOf(t.source) === -1) return;
+          var key = t.k || t.t;
+          if (unticked[key]) return;
+          if (list.indexOf(key) === -1) {
+            list.push(key);
+            added += 1;
+          }
+        });
+        applied[seed.id] = true;
       });
-      applied[seed.id] = true;
     });
     writeSet(SEEDS_KEY, applied);
     if (added) {

@@ -468,15 +468,15 @@ window.STUDY = {
       prefinalMax: 50,
       grades: {
         coursework: {
-          value: "17", max: "30",
-          partial: "Assignments (10 marks) are not released yet.",
+          value: "26", max: "30",
           breakdown: {
-            label: "Coursework so far",
-            total: "17 / 30",
+            label: "Coursework sheet",
+            total: "26 / 30",
             scaled: "",
             items: [
-              "Class test 101 8/10",
-              "Class test 102 9/10"
+              "Quiz 1 8/10",
+              "Quiz 2 9/10",
+              "Activities 9/10"
             ]
           }
         },

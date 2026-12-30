@@ -95,7 +95,7 @@ window.PLAN = {
       "exam_day": "16 Jan",
       "exam_time": "4:30-6:30 PM",
       "topics": 22,
-      "banked": 23,
+      "banked": 32,
       "banked_note": "",
       "final_hours": 22,
       "content_days": "7, 11 and 14 Jan",

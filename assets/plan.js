@@ -78,7 +78,7 @@ window.PLAN = {
       "exam_day": "13 Jan",
       "exam_time": "4:30-6:30 PM",
       "topics": 37,
-      "banked": 44.9,
+      "banked": 46,
       "banked_note": "",
       "final_hours": 15,
       "content_days": "11 Jan",
@@ -138,7 +138,7 @@ window.PLAN = {
         "IT240"
       ],
       "window": "6 - 13 Jan",
-      "reason": "One modelling skill twice: classes and inheritance in Java, then the same shapes drawn as class, use case and sequence diagrams. Exams three days apart. SE gets little time because 44.9 of 50 is already banked."
+      "reason": "One modelling skill twice: classes and inheritance in Java, then the same shapes drawn as class, use case and sequence diagrams. Exams three days apart. SE gets little time because 46 of 50 is already banked."
     },
     {
       "title": "Probability + Networks",

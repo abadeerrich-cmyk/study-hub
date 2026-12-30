@@ -115,21 +115,26 @@ window.STUDY = {
       prefinalMax: 50,
       grades: {
         coursework: {
-          value: "28.9", max: "30",
+          value: "30", max: "30",
           breakdown: {
             label: "Coursework sheet",
-            total: "53 / 55",
-            scaled: "28.9 / 30",
+            total: "30 / 30",
             items: [
-              "Attendance 5/5",
-              "Assignment 5/5",
-              "Quiz 1 4.5/5",
-              "Quiz 2 5/5",
-              "Quiz 3 4.5/5",
-              "Project 9.5/10",
-              "Final quiz 9.5/10",
-              "Attendance + assignment 10/10"
-            ]
+              "Quiz 1 10/10",
+              "Quiz 2 10/10",
+              "Activities 10/10"
+            ],
+            extra: {
+              label: "Also released, not counted in the 30",
+              items: [
+                "Attendance 5/5",
+                "Assignment 5/5",
+                "Quiz 3 4.5/5",
+                "Project 9.5/10",
+                "Final quiz 9.5/10",
+                "Attendance + assignment 10/10"
+              ]
+            }
           }
         },
         midterm: { value: "16", max: "20" },

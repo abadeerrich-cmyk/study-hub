@@ -756,6 +756,19 @@ h1.display .grad {
   padding: 0;
 }
 
+.topic-set { border-top: 1px solid var(--line-2); }
+.topic-set:first-child { border-top: 0; }
+
+.topic-set-head {
+  padding: 15px 2px 5px;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.topic-set--lecture .topic-set-head { color: var(--faint); }
+
 .topic { border-bottom: 1px solid var(--line); }
 .topic:last-child { border-bottom: 0; }
 

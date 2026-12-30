@@ -721,6 +721,34 @@
 
   /* ---------- subject page ---------- */
 
+  /* Topic list. A subject whose topics carry a g field is shown in sets:
+     every run of the same g becomes its own block with a small heading, so the
+     topics that came from one section file sit together. A run marked "lecture"
+     is headed as lecture-only. Subjects without g stay a flat list. */
+  function topicSets(s) {
+    var topics = s.topics || [];
+    var grouped = topics.some(function (t) { return t.g; });
+    if (!grouped) {
+      return '<ul class="topics">' +
+        topics.map(function (t, i) { return topicRow(s, t, i); }).join("") + "</ul>";
+    }
+    var out = "", cur = null, rows = "";
+    function flush() {
+      if (cur === null) return;
+      var isSection = /^section/i.test(cur);
+      out += '<div class="topic-set' + (isSection ? "" : " topic-set--lecture") + '">' +
+        '<div class="topic-set-head">' + esc(isSection ? cur : "Only in the lectures") + "</div>" +
+        '<ul class="topics">' + rows + "</ul></div>";
+    }
+    topics.forEach(function (t, i) {
+      var key = t.g || "";
+      if (key !== cur) { flush(); cur = key; rows = ""; }
+      rows += topicRow(s, t, i);
+    });
+    flush();
+    return out;
+  }
+
   function topicRow(s, topic, index) {
     var tag = topic.tag || "";
     if (tag === "reading") {
@@ -741,7 +769,9 @@
       '<label class="topic-label" for="' + id + '">' +
       '<span class="tick" aria-hidden="true"></span>' +
       '<span class="topic-main"><span class="topic-text' + (checked ? " is-done" : "") + '">' + esc(topic.t) + "</span>" +
-      (topic.source ? '<span class="topic-src">' + esc(topic.source) + "</span>" : "") +
+      (topic.source && !(topic.g && topic.source === "Sections")
+        ? '<span class="topic-src">' + esc(topic.source) + "</span>"
+        : "") +
       "</span>" +
       (tag === "focus" ? '<em class="tag tag--focus">Focus</em>' : "") +
       "</label>" +
@@ -883,7 +913,7 @@
       : '<span class="when is-empty">Final date not set yet</span>';
 
     var topicsHtml = (s.topics || []).length
-      ? '<ul class="topics">' + s.topics.map(function (t, i) { return topicRow(s, t, i); }).join("") + "</ul>"
+      ? topicSets(s)
       : '<p class="empty">No topic list for this subject yet.</p>';
 
     var notesHtml = (s.notes || []).length

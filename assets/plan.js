@@ -43,13 +43,13 @@ window.PLAN = {
       "exam_weekday": "Tuesday",
       "exam_day": "5 Jan",
       "exam_time": "4:30-6:30 PM",
-      "topics": 28,
+      "topics": 42,
       "banked": 43,
       "banked_note": "",
       "final_hours": 28,
       "content_days": "28 Dec - 1 Jan",
       "revision_day": "Mon 4 Jan",
-      "pace": "5 to 6 topics a day in 3 to 4 hours, then a full revision day.",
+      "pace": "7 to 10 topics a day in 3 to 4 hours, then a full revision day.",
       "exam_note": ""
     },
     {
@@ -167,7 +167,7 @@ window.PLAN = {
         {
           "subject": "MA214",
           "hours": 3,
-          "what": "Topics 1 to 6, linear systems: substitution and elimination by hand on three systems."
+          "what": "Topics 1 to 7, linear equations: one variable first, then two and three variables by substitution and elimination, and the real-problem modelling from lecture 1. Do three systems by hand."
         }
       ]
     },
@@ -187,7 +187,7 @@ window.PLAN = {
         {
           "subject": "MA214",
           "hours": 3,
-          "what": "Topics 7 to 11, augmented matrices to homogeneous systems: Gaussian and Gauss-Jordan elimination, and spotting consistent vs inconsistent."
+          "what": "Topics 8 to 14, the elimination machinery: systems in n variables, augmented matrices, elementary row operations, row echelon form, then Gaussian and Gauss-Jordan elimination including four unknowns."
         }
       ]
     },
@@ -207,7 +207,7 @@ window.PLAN = {
         {
           "subject": "MA214",
           "hours": 4,
-          "what": "Topics 12 to 18, matrix operations to inverse by adjoint: multiplication, minors and cofactors, determinant properties, adjoint. Drill each method once on paper."
+          "what": "Topics 15 to 23, solution sets then matrix algebra: unique, none and infinitely many solutions, free variables, homogeneous systems, then matrix equality, addition, scalar multiplication, multiplication and transpose."
         }
       ]
     },
@@ -227,7 +227,7 @@ window.PLAN = {
         {
           "subject": "MA214",
           "hours": 4,
-          "what": "Topics 19 to 23, matrix form to vector spaces: Cramer's rule, vectors and linear combinations, subspaces."
+          "what": "Topics 24 to 32, inverses and determinants: inverse by row operations, minors and cofactors, determinant properties, determinants by row reduction and the composite problems, then Ax = b, inversion and Cramer's rule. Drill each method once on paper."
         }
       ]
     },
@@ -247,7 +247,7 @@ window.PLAN = {
         {
           "subject": "MA214",
           "hours": 4,
-          "what": "Topics 24 to 28, linear independence to eigenvalues: spanning sets and basis, linear and matrix transformations, eigenvalues and eigenvectors. Course finished today."
+          "what": "Topics 33 to 42, vectors and the spaces they build: R^n operations and their properties, linear combinations, subspaces, independence, spanning sets, basis and dimension, then linear and matrix transformations and eigenvalues. Course finished today."
         }
       ]
     },

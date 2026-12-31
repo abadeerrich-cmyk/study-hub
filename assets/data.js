@@ -557,6 +557,14 @@ window.STUDY = {
             "Linear equations in three variables; ordered triples",
             "Solving a three-variable system by elimination"
           ]
+        },
+        {
+          id: "math-section-3-first-three",
+          topics: [
+            "Augmented matrix",
+            "Elementary row operations",
+            "Row echelon form and reduced row echelon form"
+          ]
         }
       ],
       notes: [

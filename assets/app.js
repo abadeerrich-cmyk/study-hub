@@ -6,6 +6,9 @@
   var STORE_KEY = "studyhub.progress.v1";
   var SEEDS_KEY = "studyhub.seeds.v1";
   var UNTICKED_KEY = "studyhub.unticked.v1";
+  /* Older tick-store names. Anything found under these is merged into STORE_KEY
+     on load, so a rename can never orphan ticks he already has. */
+  var LEGACY_KEYS = ["studyhub.done.v1", "studyhub.progress", "studyhub.ticks.v1"];
   var COMPONENTS = [
     ["coursework", "Coursework"],
     ["midterm", "Midterm"]
@@ -17,14 +20,33 @@
 
   /* ---------- storage ---------- */
 
+  /* The tick store. STORE_KEY is fixed for the life of the site: it is never
+     derived from the build, the asset version or the topic list, so a push can
+     never orphan stored ticks. LEGACY_KEYS are older names we have used or may
+     have used; anything found there is merged in, never thrown away. */
   function readProgress() {
+    var out = {};
     try {
       var raw = window.localStorage.getItem(STORE_KEY);
       var parsed = raw ? JSON.parse(raw) : {};
-      return parsed && typeof parsed === "object" ? parsed : {};
-    } catch (err) {
-      return {};
-    }
+      if (parsed && typeof parsed === "object") out = parsed;
+    } catch (err) {}
+    LEGACY_KEYS.forEach(function (key) {
+      try {
+        var rawOld = window.localStorage.getItem(key);
+        if (!rawOld) return;
+        var old = JSON.parse(rawOld);
+        if (!old || typeof old !== "object") return;
+        Object.keys(old).forEach(function (id) {
+          if (!Array.isArray(old[id])) return;
+          if (!Array.isArray(out[id])) out[id] = [];
+          old[id].forEach(function (t) {
+            if (out[id].indexOf(t) === -1) out[id].push(t);
+          });
+        });
+      } catch (err) {}
+    });
+    return out;
   }
 
   function saveProgress() {
@@ -59,7 +81,11 @@
   }
 
   /* ---------- topics he finished before the site existed ----------
-     A subject can carry a seedDone block: a set of source labels to tick once.
+     A subject can carry a seedDone block: source labels, or an explicit list of
+     topic names, to keep ticked. The seed only ever adds: it runs on every load
+     and re-adds a seeded topic that is missing, which is what repairs a wiped
+     or overwritten store. A topic he unticks himself is recorded in UNTICKED_KEY
+     and is left alone from then on.
      The tick keys are added to whatever is already stored, never replacing it,
      and the seed is recorded as applied so a topic he unticks later stays
      unticked. The seed only adds; it never removes a tick. */
@@ -71,7 +97,7 @@
     SUBJECTS.forEach(function (s) {
       var seeds = !s.seedDone ? [] : (Array.isArray(s.seedDone) ? s.seedDone : [s.seedDone]);
       seeds.forEach(function (seed) {
-        if (!seed || !seed.id || applied[seed.id]) return;
+        if (!seed) return;
         var wanted = seed.sources || [];
         var named = seed.topics || [];
         var list = doneList(s.id);
@@ -86,7 +112,7 @@
             added += 1;
           }
         });
-        applied[seed.id] = true;
+        if (seed.id) applied[seed.id] = true;
       });
     });
     writeSet(SEEDS_KEY, applied);
@@ -181,19 +207,36 @@
     return JSON.stringify({ name: SYNC_NAME, data: { v: 1, ts: Date.now(), done: progress } });
   }
 
+  /* Merge a remote copy in. It is a union, never a replacement: a remote that
+     is stale or empty can add ticks but can never take one away. */
   function adopt(remote) {
     if (!remote || typeof remote !== "object" || !remote.done || typeof remote.done !== "object") return false;
-    var next = {};
+    var changed = false;
     Object.keys(remote.done).forEach(function (k) {
-      if (Array.isArray(remote.done[k])) next[k] = remote.done[k].slice();
+      if (!Array.isArray(remote.done[k])) return;
+      if (!Array.isArray(progress[k])) progress[k] = [];
+      remote.done[k].forEach(function (t) {
+        if (progress[k].indexOf(t) === -1) { progress[k].push(t); changed = true; }
+      });
     });
-    progress = next;
-    saveProgress();
-    markTs(Number(remote.ts) || Date.now());
-    return true;
+    if (changed) saveProgress();
+    var ts = Number(remote.ts) || 0;
+    if (ts > localTs()) markTs(ts);
+    /* Also report when the remote is missing something we hold, so the caller
+       can push a repaired copy up instead of leaving a thin remote in place. */
+    var missing = false;
+    Object.keys(progress).forEach(function (k) {
+      if (!Array.isArray(progress[k])) return;
+      var theirs = Array.isArray(remote.done[k]) ? remote.done[k] : [];
+      progress[k].forEach(function (t) {
+        if (theirs.indexOf(t) === -1) missing = true;
+      });
+    });
+    return changed || missing;
   }
 
   function pushNow() {
+    if (true) return; /* local only, see startSync */
     if (!syncId) { pushSoon(); return; }
     if (inFlight) { dirty = true; return; }
     inFlight = true;
@@ -218,11 +261,7 @@
   }
 
   function pushSoon() {
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(function () {
-      if (syncId) pushNow();
-      else createBlob();
-    }, 900);
+    /* local only, see startSync */
   }
 
   function createBlob() {
@@ -256,16 +295,15 @@
   }
 
   function pullRemote() {
+    if (true) return; /* local only, see startSync */
     if (!syncId) return;
     request(SYNC_API + "/" + encodeURIComponent(syncId)).then(function (obj) {
       var remote = obj && obj.data;
       if (touched || !remote) { syncState = "saved"; updateSyncLine(); return; }
       var remoteTs = Number(remote.ts) || 0;
-      if (remoteTs > localTs()) {
-        if (adopt(remote)) render();
-      } else if (localTs() > remoteTs && hasTicks()) {
-        pushNow();
-      }
+      var changed = adopt(remote);
+      if (changed) render();
+      if (hasTicks() && (changed || remoteTs < localTs())) pushNow();
       syncState = "saved";
       updateSyncLine();
     }, function () {
@@ -288,22 +326,13 @@
     carryParam();
   }
 
+  /* Ticks stay on the device. The old remote copy store rejected any realistic
+     set of ticks (HTTP 500 once the payload passed about a kilobyte), so it
+     never held a real set, and a thin remote could only ever overwrite what the
+     device already had. Off until there is a store that really holds them. */
   function startSync() {
-    var pid = urlId();
-    if (pid) {
-      syncId = pid;
-      lsSet(SYNC_ID_KEY, pid);
-      pullRemote();
-      return;
-    }
-    var saved = lsGet(SYNC_ID_KEY);
-    if (saved) {
-      syncId = saved;
-      setUrlId(saved);
-      pullRemote();
-      return;
-    }
-    if (hasTicks()) pushSoon();
+    syncState = "off";
+    updateSyncLine();
   }
 
   /* ---------- helpers ---------- */
@@ -1009,10 +1038,26 @@
       btn.textContent = "Sure? Tap again";
       return;
     }
+    /* A reset has to beat the seeds: every seeded topic is recorded as
+       deliberately unticked, so it is not put back on the next render. */
+    var cleared = readSet(UNTICKED_KEY);
+    SUBJECTS.forEach(function (s) {
+      (!s.seedDone ? [] : (Array.isArray(s.seedDone) ? s.seedDone : [s.seedDone])).forEach(function (seed) {
+        if (!seed) return;
+        var wanted = seed.sources || [];
+        var named = seed.topics || [];
+        (s.topics || []).forEach(function (t) {
+          var key = t.k || t.t;
+          var hit = (wanted.length && wanted.indexOf(t.source) !== -1) ||
+                    (named.length && (named.indexOf(key) !== -1 || named.indexOf(t.t) !== -1));
+          if (hit) cleared[key] = true;
+        });
+      });
+    });
+    writeSet(UNTICKED_KEY, cleared);
     progress = {};
     saveProgress();
     markTs(Date.now());
-    if (syncId) pushNow();
     render();
     updateSyncLine();
   });
@@ -1181,8 +1226,34 @@
     app.innerHTML = '<div class="card"><p class="empty">Subject not found.</p><p><a class="chip" href="index.html">All subjects</a></p></div>';
   }
 
+  /* A page can outlive a deploy. If the code running here is older than the
+     build the server reports, reload once with a cache-buster so a phone that
+     kept an old page heals itself instead of showing stale ticks. */
+  function healStaleBuild() {
+    try {
+      var tag = document.querySelector('script[src*="assets/app.js"]');
+      if (!tag || !window.fetch) return;
+      var m = /[?&]v=([0-9a-f]+)/.exec(tag.getAttribute("src") || "");
+      if (!m) return;
+      var mine = m[1];
+      fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || !j.build || j.build === mine) return;
+          try {
+            if (sessionStorage.getItem("sh.heal." + j.build)) return;
+            sessionStorage.setItem("sh.heal." + j.build, "1");
+          } catch (e) {}
+          var u = location.pathname + location.search;
+          location.replace(u + (u.indexOf("?") > -1 ? "&" : "?") + "b=" + encodeURIComponent(j.build));
+        })
+        .catch(function () {});
+    } catch (e) {}
+  }
+
   applySeeds();
   render();
+  healStaleBuild();
   if (PAGE !== "plan") {
     startSync();
     updateSyncLine();

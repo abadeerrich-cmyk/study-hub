@@ -400,6 +400,40 @@ window.STUDY = {
         { t: "File handling", source: "Week 12" },
         { t: "Database connectivity (JDBC)", source: "Week 12" },
       ],
+      seedDone: [
+        {
+          id: "oop-up-to-interfaces",
+          topics: [
+            "Java program structure and compiling",
+            "JVM, JRE and JDK",
+            "Variables, data types and naming rules",
+            "Operators and expressions",
+            "Control flow: if/switch",
+            "Loops: for, while, do-while",
+            "Methods",
+            "Arrays",
+            "Packages and imports",
+            "Classes and objects",
+            "Constructors",
+            "Access modifiers",
+            "Encapsulation: private attributes, getters and setters",
+            "this keyword",
+            "Inheritance and its types",
+            "Access modifiers and inheritance",
+            "Method overriding",
+            "Method overloading",
+            "Polymorphism: ad hoc vs universal",
+            "Inclusion and parametric polymorphism",
+            "Abstraction and abstract classes",
+            "final keyword and static members",
+            "Static and instance initializer blocks",
+            "Exception handling: try, catch, finally",
+            "throw, throws and custom exceptions",
+            "Interfaces and multiple inheritance",
+            "Interfaces vs abstract classes"
+          ]
+        }
+      ],
       notes: [
         "The course is in Java."
       ],

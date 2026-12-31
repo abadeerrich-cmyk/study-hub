@@ -550,6 +550,13 @@ window.STUDY = {
             "Substitution method",
             "Elimination method"
           ]
+        },
+        {
+          id: "math-section-2",
+          topics: [
+            "Linear equations in three variables; ordered triples",
+            "Solving a three-variable system by elimination"
+          ]
         }
       ],
       notes: [

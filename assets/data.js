@@ -541,6 +541,17 @@ window.STUDY = {
         { t: "Matrix transformations", source: "Lecture 22", g: "lecture", k: "Matrix transformations" },
         { t: "Eigenvalues and eigenvectors", source: "Lecture 22", g: "lecture", k: "Eigenvalues and eigenvectors" },
       ],
+      seedDone: [
+        {
+          id: "math-section-1-first-four",
+          topics: [
+            "Linear equations in one variable: general form and solving strategy",
+            "Systems of linear equations in two variables; solutions as ordered pairs",
+            "Substitution method",
+            "Elimination method"
+          ]
+        }
+      ],
       notes: [
         "Online course."
       ],

@@ -73,10 +73,13 @@
       seeds.forEach(function (seed) {
         if (!seed || !seed.id || applied[seed.id]) return;
         var wanted = seed.sources || [];
+        var named = seed.topics || [];
         var list = doneList(s.id);
         (s.topics || []).forEach(function (t) {
-          if (wanted.indexOf(t.source) === -1) return;
           var key = t.k || t.t;
+          var bySource = wanted.length && wanted.indexOf(t.source) !== -1;
+          var byName = named.length && (named.indexOf(key) !== -1 || named.indexOf(t.t) !== -1);
+          if (!bySource && !byName) return;
           if (unticked[key]) return;
           if (list.indexOf(key) === -1) {
             list.push(key);

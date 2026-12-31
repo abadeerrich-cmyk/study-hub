@@ -571,6 +571,14 @@ window.STUDY = {
           topics: [
             "Gauss-Jordan elimination"
           ]
+        },
+        {
+          id: "math-section-4-solutions",
+          topics: [
+            "Consistent systems: the unique solution",
+            "Inconsistent systems: no solution",
+            "Free variables: infinitely many solutions"
+          ]
         }
       ],
       notes: [

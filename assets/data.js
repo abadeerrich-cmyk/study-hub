@@ -565,6 +565,12 @@ window.STUDY = {
             "Elementary row operations",
             "Row echelon form and reduced row echelon form"
           ]
+        },
+        {
+          id: "math-gauss-jordan",
+          topics: [
+            "Gauss-Jordan elimination"
+          ]
         }
       ],
       notes: [
